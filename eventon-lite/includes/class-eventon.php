@@ -1,7 +1,7 @@
 <?php
 /**
  * EventON Lite Setup
- * @version 2.5.9
+ * @version 2.5.10
  * 
  */
 
@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 class EventON {
 
 	// defines
-		public $version = '2.5.9';
+		public $version = '2.5.10';
 				
 		public $template_url;
 		public $print_scripts=false;
@@ -186,7 +186,10 @@ class EventON {
 		
 		$GLOBALS['evo_shortcode_box'] = $this->shortcode_gen;
 
-		
+		if ( is_admin() && current_user_can( 'manage_options' ) ) {
+	        $this->ensure_capabilities();
+	    }
+
 		if( $this->is_request('admin') ){
 			if( class_exists('evo_admin')) $this->evo_admin 	= new evo_admin();
 			if( class_exists('EVO_Taxonomies') ) $this->taxonomies	= new EVO_Taxonomies();	
@@ -195,6 +198,39 @@ class EventON {
 		// Init action
 		do_action( 'eventon_init' );
 
+	}
+
+	/**
+	 * Ensures capabilities are up to date for the current plugin version.
+	 * @version 2.5.10
+	 */
+	private function ensure_capabilities() {
+	    $current_plugin_version = $this->version; 
+	    $installed_plugin_version = get_option( 'evo_caps_version' );
+
+	    if ( $installed_plugin_version !== $current_plugin_version ) {
+	        
+	        // Run the heavy lifting function
+	        $this->eventon_init_caps();
+	        update_option( 'evo_caps_version', $current_plugin_version );
+	    }
+	}
+
+	private function eventon_init_caps(){
+		 $admin_role = get_role('administrator');
+	    
+	    if ( ! $admin_role ) {
+	        return;
+	    }
+
+	    $capabilities = eventon_get_core_capabilities();
+	    
+	    foreach( $capabilities as $cap_group ) {
+	        foreach( $cap_group as $cap ) {
+	            // add_cap modifies the database, so we only do this once
+	            $admin_role->add_cap( $cap );
+	        }
+	    }
 	}
 
 	// what type of request is this?
@@ -220,7 +256,7 @@ class EventON {
 	/** Activate function to store version.	 */
 		public function activate(){
 			// roles and capabilities
-			eventon_init_caps();
+			$this->eventon_init_caps();
 				
 
 			set_transient( '_evo_activation_redirect', 1, 60 * 60 );	

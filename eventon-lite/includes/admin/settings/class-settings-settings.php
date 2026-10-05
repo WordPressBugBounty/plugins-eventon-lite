@@ -107,6 +107,12 @@ class evo_settings_settings{
 					    ),
 					),
 
+					array(
+						'id'=>'evcal_export',
+						'type'=>'customcode',
+						'code'=>$this->settings_import()
+					),
+
 			))),
 			array(
 				'id'=>'evcal_005',
@@ -758,6 +764,51 @@ class evo_settings_settings{
 			return apply_filters('evo_se_setting_fields',$data);
 		}
 
+	// Settings Import
+		function settings_import(){
+			ob_start();
+			?>
+			<div class="evo_settings_export">
+				<?php
+					$nonce = wp_create_nonce('evo_export_settings');
+					// url to export settings
+					$exportURL = add_query_arg(array(
+					    'action' => 'eventon_export_settings',
+					    'nonce'=>$nonce
+					), admin_url('admin-ajax.php'));
+
+				?>
+				<h3><?php _e('Import/Export General EventON Settings','eventon');?></h3>
+				<p><i><?php _e('Use this to export eventON settings that you have customized to fit your needs. You can import those settings, so those customizations are easily imported from other eventON sites or previous installs.','eventon');?></i></p>
+
+				
+				<div class='evo_data_upload_holder' style='position: relative;'>
+					<?php 
+
+					EVO()->elements->print_trigger_element(
+						array(
+							'extra_classes'=>'btn_triad',
+							'title'=> __('Import','eventon'),
+							'id'=>'evo_settings_import_html',
+							'dom_element'=> 'span',
+							'uid'=>'evo_settings_import_html',
+							'lb_class' =>'evo_settings_import_html',
+							'lb_title'=> __('Import EventON Settings','eventon'),	
+							'ajax_data'=>array(
+								'action'=> 'eventon_get_import_settings'
+							),
+						),'trig_lb'
+					);
+
+					?>	
+
+					<a href='<?php echo esc_url( $exportURL );?>' class='evo_admin_btn btn_triad'><?php esc_html_e('Export','eventon');?></a>
+				</div>
+			</div>
+			<?php 
+			return ob_get_clean();
+		}
+		
 	// Search
 		function content_search(){
 			ob_start();?>

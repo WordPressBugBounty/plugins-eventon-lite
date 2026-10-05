@@ -49,51 +49,15 @@ switch ($this->focus_tab):
 			)
 		);
 
-		?>
-
-		<div class='evo_diag'>
-			<!-- save settings -->
-			<input type="submit" class="evo_admin_btn btn_prime" value="<?php esc_html_e('Save Changes'); ?>" /> <a id='resetColor' style='display:none' class='evo_admin_btn btn_secondary'><?php esc_html_e('Reset to default colors','eventon');?></a>
-		</div>		
+		?>	
 		</form>
 
-		<div class="evo_lang_export">
-			<?php
-				$nonce = wp_create_nonce('evo_export_settings');
-				// url to export settings
-				$exportURL = add_query_arg(array(
-				    'action' => 'eventon_export_settings',
-				    'nonce'=>$nonce
-				), admin_url('admin-ajax.php'));
-
-			?>
-			<h3><?php esc_html_e('Import/Export General EventON Settings','eventon');?></h3>
-			<p><i><?php esc_html_e('NOTE: Make sure to save changes after importing. This will import/export the general settings saved for eventon.','eventon');?></i></p>
-
-			
-			<div class='evo_data_upload_holder' style='position: relative;'>
-				<?php 
-
-				EVO()->elements->print_trigger_element(
-					array(
-						'extra_classes'=>'btn_triad',
-						'title'=> __('Import','eventon'),
-						'id'=>'evo_settings_import_html',
-						'dom_element'=> 'span',
-						'uid'=>'evo_settings_import_html',
-						'lb_class' =>'evo_settings_import_html',
-						'lb_title'=> __('Import EventON Settings','eventon'),	
-						'ajax_data'=>array(
-							'action'=> 'eventon_get_import_settings'
-						),
-					),'trig_lb'
-				);
-				
-				?>		
-
-				<a href='<?php echo esc_url( $exportURL );?>' class='evo_admin_btn btn_triad'><?php esc_html_e('Export','eventon');?></a>
-			</div>
+		<div class='evomart20 evopad30 evobr20 ' style="background-color: #ffe4af;">
+			<h3 class='evomar0i'><i class='fa fa-bullhorn evomarr10'></i> EventON News</h3>
+			<p class='evomar0i evomart10i evodfx evofxdrr evofxjcsb'>We are currently working on the 2.6 version for EventON Lite! Hoping to add lot of cool features!<i>Oct 5, 2026</i></p>
 		</div>
+
+		
 	
 <?php  
 	break;

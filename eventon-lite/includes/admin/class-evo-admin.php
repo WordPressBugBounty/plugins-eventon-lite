@@ -50,6 +50,8 @@ class evo_admin {
 // admin init
 	public function eventon_admin_init() {	
 
+		
+
 		wp_enqueue_script('evcal_functions');						
 		
 		global $pagenow, $typenow, $wpdb, $post;	

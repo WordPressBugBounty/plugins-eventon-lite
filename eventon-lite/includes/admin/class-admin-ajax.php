@@ -61,7 +61,6 @@ class EVO_admin_ajax{
 	// Handle unauthenticated requests
     public function restrict_unauthenticated() {
         wp_send_json( array( 'status' => 'bad', 'msg' => __( 'Authentication required', 'eventon' )) );
-        wp_die();
     }
 
 	// shortcode generator
@@ -151,8 +150,6 @@ class EVO_admin_ajax{
 				'content'=> $_html,
 				'msg'=> $msg
 			));
-			wp_die();
-
 		}
 
 		public function edit_custom_repeat(){
@@ -185,9 +182,6 @@ class EVO_admin_ajax{
 		    ];
 
 		    wp_send_json($output);
-		    wp_die();
-
-
 		}
 		
 	// get secondary lightbox settings
@@ -216,7 +210,6 @@ class EVO_admin_ajax{
 			        'msg' => __('Invalid settings file requested', 'eventon')
 			    ]);
 			}
-			wp_die();
 			
 		}
 		public function save_secondary_settings(){
@@ -253,7 +246,7 @@ class EVO_admin_ajax{
 
 			wp_send_json(array(
 				'status'=>'good','msg'=> __('Event Data Saved Successfully','eventon')
-			)); wp_die();
+			)); 
 		}
 	
 	// virtual events
@@ -274,7 +267,6 @@ class EVO_admin_ajax{
 			wp_send_json(array(
 				'status'=>'good','content'=> ob_get_clean()
 			));
-			wp_die();
 		}
 		public function select_virtual_moderator(){
 
@@ -330,7 +322,7 @@ class EVO_admin_ajax{
 
 			wp_send_json(array(
 				'status'=>'good','content'=> ob_get_clean()
-			));wp_die();
+			));
 		}
 		public function get_virtual_users_select_options($role_slug, $set_user_id=''){
 			
@@ -363,8 +355,7 @@ class EVO_admin_ajax{
 				'content'=> empty($user_role) ? 
 					"<option value=''>--</option>" : 
 					$this->get_virtual_users_select_options($user_role)
-			)); wp_die();
-
+			)); 
 			
 		}
 		public function save_virtual_event_settings(){
@@ -386,7 +377,7 @@ class EVO_admin_ajax{
 
 			wp_send_json(array(
 				'status'=>'good','msg'=> __('Virtual Event Data Saved Successfully','eventon')
-			)); wp_die();
+			)); 
 		}
 		public function save_virtual_mod_settings(){
 
@@ -403,7 +394,7 @@ class EVO_admin_ajax{
 
 			wp_send_json(array(
 				'status'=>'good','msg'=> __('Moderator Data Saved Successfully','eventon')
-			)); wp_die();
+			)); 
 			
 		}
 		
@@ -503,7 +494,7 @@ class EVO_admin_ajax{
 			wp_send_json(array(
 				'status'=>'good',
 				'content'=> $content
-			)); wp_die();
+			)); 
 		}
 
 
@@ -517,7 +508,7 @@ class EVO_admin_ajax{
 
 			if( !isset($_POST['address'])){
 				wp_send_json(array(
-				'status'=>'bad','m'=> __('Address Missing','eventon'))); wp_die();
+				'status'=>'bad','m'=> __('Address Missing','eventon'))); 
 			}
 
 			$address = sanitize_text_field($_POST['address']);			
@@ -527,19 +518,15 @@ class EVO_admin_ajax{
 			if( !$latlon_results ){
 				wp_send_json(array(
 				'status'=>'bad','m'=> __('Could not connect to map API','eventon'))); 
-				wp_die();
 			}
 
 			if( !is_array($latlon_results)){
-				wp_send_json(array(
-				'status'=>'bad','m'=> $latlon_results )); 
-				wp_die();
+				wp_send_json(array('status'=>'bad','m'=> $latlon_results )); 
 			}
 
 			if( !isset( $latlon_results['lat'] ) || !isset( $latlon_results['lng']) ){
 				wp_send_json(array(
 				'status'=>'bad','m'=> __('Could get results from map API','eventon'))); 
-				wp_die();
 			}
 
 
@@ -548,7 +535,6 @@ class EVO_admin_ajax{
 				'lat' => $latlon_results['lat'],
 		        'lng' => $latlon_results['lng'],
 			)); 
-			wp_die();
 		}
 
 	// export eventon settings
@@ -569,7 +555,7 @@ class EVO_admin_ajax{
 				$json[$field] = $option;
 			}
 
-			wp_send_json($json); wp_die();
+			wp_send_json($json); 
 		}
 
 	// import settings
@@ -592,7 +578,7 @@ class EVO_admin_ajax{
 			$output['status'] = 'good';
 			$output['content'] = ob_get_clean();
 
-			wp_send_json($output); wp_die();
+			wp_send_json($output); 
 			
 
 		}
@@ -607,7 +593,7 @@ class EVO_admin_ajax{
 			// check if json array present
 			if( $JSON_data && !is_array($JSON_data)){
 				$output['msg'] = __('Uploaded file is not a json format!','eventon');
-				wp_send_json($output); wp_die();
+				wp_send_json($output); 
 			}  
 
 			// if all good
@@ -620,7 +606,7 @@ class EVO_admin_ajax{
 				$output['msg'] = 'Successfully updated settings!';
 			}
 			
-			wp_send_json($output); wp_die();
+			wp_send_json($output); 
 		}
 
 	// export events as CSV
@@ -1003,7 +989,7 @@ class EVO_admin_ajax{
 	        // Decode JSON data and validate it
 		    $form_data = json_decode(stripslashes($_POST['formData']), true);		    
 		    if (json_last_error() !== JSON_ERROR_NONE) {
-		        wp_send_json_error(array('message' => 'Invalid JSON data'));wp_die();
+		        wp_send_json_error(array('message' => 'Invalid JSON data'));
 		    }
 
 		    // get current tab
@@ -1168,7 +1154,7 @@ class EVO_admin_ajax{
 				'msg'=> __('Saved Successfully','eventon'),
 				'status'=>'good'
 			);			
-			wp_send_json($return_content);	wp_die();
+			wp_send_json($return_content);	
 		}
 
 	// Feature an event from admin */
@@ -1230,7 +1216,6 @@ class EVO_admin_ajax{
 				'status'=>'good',
 				'content'=> $html
 			));
-			wp_die();
 		}
 		public function admin_system_log_flush(){
 			// Validate request
@@ -1245,7 +1230,6 @@ class EVO_admin_ajax{
 				'msg'=> __('All system logs flushed'),
 				'content'=> $html
 			));
-			wp_die();
 		}
 
 	// environment @u 4.5.5
@@ -1316,7 +1300,7 @@ class EVO_admin_ajax{
 			wp_send_json(array(
 				'status'=>'good',
 				'content'=> $html,
-			)); wp_die();
+			)); 
 		}
 	
 

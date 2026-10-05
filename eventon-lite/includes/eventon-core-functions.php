@@ -7,7 +7,7 @@
  * @author 		AJDE
  * @category 	Core
  * @package 	EventON/Functions
- * @version     2.5.8
+ * @version     2.5.10
  */
 
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
@@ -1706,24 +1706,7 @@ require EVO_ABSPATH. 'includes/evo-conditional-functions.php';
 			define( $name, $value );
 		}
 	}
-
-	/* Initiate capabilities for eventON */
-		function eventon_init_caps(){
-			 $admin_role = get_role('administrator');
-		    
-		    if ( ! $admin_role ) {
-		        return;
-		    }
-
-		    $capabilities = eventon_get_core_capabilities();
-		    
-		    foreach( $capabilities as $cap_group ) {
-		        foreach( $cap_group as $cap ) {
-		            // add_cap modifies the database, so we only do this once
-		            $admin_role->add_cap( $cap );
-		        }
-		    }
-		}
+		
 
 	// for style values
 		function eventon_styles($default, $field, $options){	
