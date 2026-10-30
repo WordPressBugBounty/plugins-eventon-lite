@@ -1341,7 +1341,7 @@ require EVO_ABSPATH. 'includes/evo-conditional-functions.php';
 		}
 
 		function evo_set_global_lang($lang){
-			$GLOBALS['EVOLANG'] = $lang;
+			$GLOBALS['EVOLANG'] = sanitize_text_field( $lang );
 
 			EVO()->lang = $lang; // @+ 2.6.11
 		}

@@ -78,12 +78,12 @@ function evotemp_before_header(){
 
 				// RI
 				if($split[0] == 'ri') $RI = (int)$split[1];
-				if($split[0] == 'l') $L = $split[1];
+				if($split[0] == 'l') $L = sanitize_text_field( $split[1] );
 
 				$EVENT->ri = $RI;					
 			}
 
-			evo_set_global_lang($L); // set global language
+			evo_set_global_lang( sanitize_text_field( $L) ); // set global language
 
 			// virtual event access
 			if($_url_var == 'event_access'){					
@@ -164,7 +164,7 @@ function evotemp_before_single_event_content(){
 	if( EVO()->cal->check_yn( 'evo_rtl','evcal_1') ) $_class_attr[] =  'evortl';
 
 	?>
-	<div id='evcal_single_event_<?php echo esc_attr( get_the_ID() );?>' class='ajde_evcal_calendar eventon_single_event evo_sin_page <?php echo  esc_attr( implode(' ', $_class_attr) );?>' data-eid='<?php echo esc_attr( $event_id );?>' data-l='<?php echo esc_attr( EVO()->lang );?>' data-j='<?php echo wp_json_encode($json);?>'>
+	<div id='evcal_single_event_<?php echo esc_attr( get_the_ID() );?>' class='ajde_evcal_calendar eventon_single_event evo_sin_page <?php echo  esc_attr( implode(' ', $_class_attr) );?>' data-eid='<?php echo esc_attr( $event_id );?>' data-l='<?php echo esc_attr( EVO()->lang );?>' data-j='<?php echo esc_attr( wp_json_encode($json) );?>'>
 	<?php
 
 	// event data 
@@ -172,7 +172,7 @@ function evotemp_before_single_event_content(){
 	$help = EVO()->helper;
 
 	// deprecating ?><div class='evo-data' <?php $help->print_array_to_html_data( $event_map_data );?>></div>
-	<div class='evo_cal_data' data-sc='<?php echo wp_json_encode($event_map_data);?>'></div>
+	<div class='evo_cal_data' data-sc='<?php echo esc_attr( wp_json_encode($event_map_data) );?>'></div>
 			<?php
 
 	// calendar month header

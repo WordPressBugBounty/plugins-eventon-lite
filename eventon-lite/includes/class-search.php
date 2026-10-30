@@ -45,7 +45,7 @@ class evo_search{
 
 
 		$sc_data = is_array($atts) ? array_merge($defaults, $atts): $defaults;
-		EVO()->lang = $sc_data['lang'];
+		EVO()->lang = sanitize_key( $sc_data['lang'] );
 		
 			
 		?>

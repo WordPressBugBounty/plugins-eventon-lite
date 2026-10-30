@@ -1120,15 +1120,19 @@ class EVO_admin_ajax{
 
 
 					// save custom styles and php code
-						if( isset($new_settings['evcal_styles']) ){
-							$styles = urldecode($new_settings['evcal_styles']); // Decode the encoded CSS
-						    $sanitized_styles = eventon_sanitize_css($styles);
-						    
-						    if (!empty($sanitized_styles)) update_option('evcal_styles', $sanitized_styles);
-						}
+						if( $current_page == 'eventon-styles'){
+							if( isset($new_settings['evcal_styles']) ){
+								$styles = urldecode($new_settings['evcal_styles']); // Decode the encoded CSS
+							    $sanitized_styles = eventon_sanitize_css($styles);
+							    
+							    if (!empty($sanitized_styles)) update_option('evcal_styles', $sanitized_styles);
+							}else{
+								update_option('evcal_styles', '');
+							}
 
-						if( isset($new_settings['evcal_php']) )	
-							update_option('evcal_php', strip_tags(stripslashes($new_settings['evcal_php'])) );
+							if( isset($new_settings['evcal_php']) )	
+								update_option('evcal_php', strip_tags(stripslashes($new_settings['evcal_php'])) );
+						}
 
 					// update dynamic styles after settings are saved to options field
 						if( $current_tab == 'evcal_1' || $current_tab == 'evcal_3'){

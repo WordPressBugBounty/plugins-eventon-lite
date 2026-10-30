@@ -3,11 +3,11 @@
  * Plugin Name: EventON Lite
  * Plugin URI: http://www.myeventon.com/lite
  * Description: A beautifully crafted minimal calendar experience - Lite Version
- * Version: 2.5.10
+ * Version: 2.5.11
  * Author: Ashan Jay
  * Author URI: http://www.ashanjay.com
  * Requires at least: 6.5
- * Tested up to: 7.1.2
+ * Tested up to: 7.1.4
  * 
  * Text Domain: eventon
  * Domain Path: /lang/languages/
