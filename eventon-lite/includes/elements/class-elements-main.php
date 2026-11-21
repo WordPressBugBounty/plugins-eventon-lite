@@ -1,7 +1,7 @@
 <?php
 /**
  * EventON General Calendar Elements
- * @version 2.5
+ * @version 2.6
  */
 
 class EVO_General_Elements extends EVO_Elm_Trigs{	
@@ -39,6 +39,7 @@ class EVO_General_Elements extends EVO_Elm_Trigs{
 			'reverse_field' => false,
 			'afterstatement'=>'',
 			'row_class'=>'', 'select_option_class'=>'','unqiue_class'=>'','class_2'=>'',
+			'container_class'=> '','field_style'=> '',
 			'inputAttr'=>'','attr'=>'',
 			'nesting_start'=> '', 'nesting_end'=> false, // pass nesting class name
 			'row_style'=> '',// pass styles 
@@ -112,24 +113,25 @@ class EVO_General_Elements extends EVO_Elm_Trigs{
 			case 'text':
 			case 'input':
 				echo "<div class='evo_elm_row evoelm_text {$id} {$row_class}' style='{$row_style}'>";
-				
+
 				// Placeholder content
 			    $placeholder = (!empty($placeholder) || !empty($default)) 
 			        ? "placeholder='" . (!empty($placeholder) ? $placeholder : $default) . "'" 
 			        : "";
 
-
 				$show_val = $hideable && !empty($value);
 			    $hideable_text = $show_val 
-			        ? "<span class='evo_hideable_show' data-t='". __('Hide', $TD) ."'>". __('Show', $TD). "</span>" 
+			        ? "<span class='evo_hideable_show evocurp evohoop7 evomarl10'><i class='fa evofz14 fa-eye evotooltipfree L' data-d='". __('Show/Hide value', $TD) ."'></i></span>" 
 			        : "";
 				
 				echo "<p class='evo_field_label'>{$name}{$legend_code}{$hideable_text}</p>";
-    			echo "<p class='evo_field_container evoposr'>";
+    			echo "<p class='evo_field_container evoposr {$container_class}'>";
 
     			//$input_value = !empty($value) ? htmlspecialchars($value, ENT_QUOTES) : '';
-    			$input_value = !empty($value) ? htmlspecialchars(trim($value, " \t\n\r\0\x0B\xC2\xA0"), ENT_QUOTES) : '';
-    			$input_value = html_entity_decode( $input_value );
+    			$input_value = !empty($value) ? htmlspecialchars(trim($value), ENT_QUOTES) : '';
+    			$input_value = esc_html( html_entity_decode( $input_value ) );
+
+
 
 				if ($show_val && $hideable) {
 			        echo "<input class='{$field_class}' type='password' name='{$id}' value='{$input_value}'";
@@ -143,6 +145,14 @@ class EVO_General_Elements extends EVO_Elm_Trigs{
 			            . " value='{$input_value}'";
 			    }
 			    echo " {$placeholder}/>";
+
+			    // open new tab inline content
+    			$newtab = '';
+    			if( !empty($open_new_tab)){
+
+    				$tab_val = $value_2 == 'yes'? 'yes':'no';
+    				echo "<span class='evoelm_opennewtab_trig evoposa evot0 evoh100p evor5 evodfx evofxaic' data-val='{$tab_val}'><i class='". ( $tab_val =='yes'? 'evobgcl1 evoclw': ' evoop4') ." fa fa-up-right-from-square evotooltipfree L evopad7 evobr8 evoHbgclg40 evocurp' data-d='". __('Open in new tab','eventon') ."'></i><input type='hidden' name='{$open_new_tab}' value='{$tab_val}'/></span>";
+    			}
 
 				// Character count display when maxlength is set
 			    if (!empty($maxlength)) {
@@ -190,6 +200,48 @@ class EVO_General_Elements extends EVO_Elm_Trigs{
 				<?php
 			break;
 
+			// Images @2.6
+			case 'images':
+				$image_ids = !empty($value) ? $value: false;
+
+				$img_urls = array();
+				$img_ids = array();
+				
+				if( is_array( $image_ids )){
+					foreach($image_ids as $index => $img_id){
+						$URL = wp_get_attachment_image_src( $img_id,'medium');
+						if( !empty( $URL )){
+							$img_urls[ $index ] = $URL[0];
+							$img_ids[ $index ] = $img_id;
+						} 
+					}	
+				}elseif( $image_ids){
+					$URL = wp_get_attachment_image_src($image_ids,'medium');
+					if( !empty( $URL )){
+						$img_urls[ 1 ] = $URL[0];
+						$img_ids[ 1 ] = $image_ids;
+					} 
+				}
+
+				?>
+				<p class='evo_metafield_image multi'>
+					<?php if( !empty( $name) || !empty($legend_code) ):?>
+						<label><?php echo $name.$legend_code; ?></label>
+					<?php endif;?>
+
+					<?php 
+					for($x = 1; $x<= $max_images ; $x++){
+						$img_url = ( isset( $img_urls[ $x ] ) ? $img_urls[ $x ] :'' );
+						$img_id = ( isset( $img_ids[ $x ] ) ? $img_ids[ $x ] :'' );
+
+						echo "<span class='evo_img evolm_img_select_trig evo_img_{$x} ". ( !empty($img_url) ? 'on':'' ) ."' style='background-image:url(". $img_url .");' data-index='{$x}'  data-userid='{$value_2}'>
+							<input type='hidden' class='field' name='{$id}[{$x}]' value='{$img_id}'/>
+						</span>";
+					}
+					?>          		
+            	</p>
+				<?php
+			break;
 			
 
 			// color picker field
@@ -466,8 +518,8 @@ class EVO_General_Elements extends EVO_Elm_Trigs{
 		
 						
 				echo "<p class='evo_elm_row evo_elm_select {$id} {$row_class}' style='{$row_style}'>";
-				echo "<label>$name $legend_code</label>"; 
-				echo "<select class='ajdebe_dropdown {$field_class}' name='".$id."' ". $field_attr .">";
+				echo "<label class='evomarr5'>$name $legend_code</label>"; 
+				echo "<select class='evo_elm_dropdown ajdebe_dropdown {$field_class}' name='".$id."' ". $field_attr .">";
 
 				if(is_array($options)){
 					$dropdown_opt = !empty($value)? $value: (!empty($default)? $default :'');	
@@ -516,41 +568,64 @@ class EVO_General_Elements extends EVO_Elm_Trigs{
 				echo "<div class='evo_elm_row evoelm_sel2 {$id} {$row_class} evoposr evomarb5' style='{$row_style}'>";
 
 				echo "<div class='evoelm_sel2_in evodfx evofxdrr evogap10 evofxaic'>";
-			    echo "<label class='evomarb5 evodb'>{$name} {$legend_code}</label>";
+			    if( !empty($name)) echo "<label class='evomarb5 evodb'>{$name}</label>";
+
+			    $_is_singular = !empty( $value_2) && $value_2 == 'multi' ? false : true;
 
 			    // Input field with selected text (option_val) as value
-			    $selected_key = !empty($value) ? $value : (!empty($default) ? $default : '');
-			    $selected_text = '';
-			    if (is_array($options) && array_key_exists($selected_key, $options)) {
-			        $selected_text = $options[$selected_key];
-			    }
+			    $selected_keys = !empty($value) ? $value : (!empty($default) ? $default : '');
+			    $selected_text = $default ?? '';
 
-			    echo "<div class='evoposr evofx_1'>";
-			    	echo "<span class='evoelm_sel2_cur_val evobgcw evopad10-20 evocurp evohoop7 evodfx evobr20 evofxjcsb evofxaic evoborder'>
-			    		<em class='evoelm_sel2_cur_v evofsn'>". $selected_text . "</em><i class='fa fa-chevron-down'></i></span>";
+			    // Handle $selected_keys as string or array
+				$selected_keys_array = is_array($selected_keys) ? $selected_keys : [$selected_keys];
+				$selected_texts = [];
+
+				if (is_array($options)) {
+					$selected_text = '';
+				    foreach ($selected_keys_array as $key) {
+				        if (!empty($key) && isset($options[$key])) {
+				            $selected_texts[] = $options[$key];
+				            $selected_text .= "<span class='evopad5-10 evobgclg6 evobr10' data-value='{$key}'>". esc_html( $options[$key] ) ."</span>";
+				        }
+				    }
+				}
+				//$selected_text = !empty($selected_texts) ? implode(', ', $selected_texts) : '';
+
+				// Store $selected_keys as JSON or comma-separated for the hidden input
+				$input_value = is_array($selected_keys) ? esc_attr(json_encode($selected_keys)) : esc_attr($selected_keys);
+
+			   
+			    echo "<div class='evoposr evofx_1' style='{$field_style}'>";
+			    	echo "<span class='evoelm_sel2_cur_val evobgcw evopad10 evocurp evohoop7 evodfx evobr10 evofxjcsb evofxaic evoborder'>
+			    		<span class='evoelm_sel2_cur_v evoelm_sel2_cur_fin evofsn evodfx evofxdrr evofxww evogap15'>". $selected_text . "</span>
+			    		<i class='fa fa-chevron-down'></i></span>";
 				    
-				    echo "<input class='evoelm_sel2_val' type='hidden' name='{$id}' value='{$selected_key}' />";
+				    echo "<input class='evoelm_sel2_val' type='hidden' name='{$id}' value='{$input_value}' />";
 
 				    // Hidden dropdown list as spans
-				    echo "<div class='evoelm_sel2_opt_list evobr20 evodfx evofxdrc evoofh evoposa evobgcw evot0 evow100p' style='display:none; '>";
+				    echo "<div class='evoelm_sel2_opt_list evobr10 evodfx evofxdrc evoofh evoposa evobgcw evot0 evow100p ". ($_is_singular ? 'sin':'mul')."' style='display:none; '>";
 
-				    	echo "<span class='evoelm_sel2_op_val evopad10-20 evodfx evofxjcsb evofxaic'><em class='evoelm_sel2_cur_v evofsn'>{$selected_text}</em><i class='evoelm_sel2_hide fa fa-chevron-up evocurp evohoop7'></i></span>";
+				    	echo "<span class='evoelm_sel2_op_val evopad10 evodfx evofxjcsb evofxaic'>";
+				    		echo "<span class='evoelm_sel2_cur_v evofsn evodfx evofxdrr evofxww evogap15'>". $selected_text . "</span><i class='evoelm_sel2_hide fa fa-chevron-up evohoop7 evocurp'></i>";
+			    		echo "</span>";
 
 				    	echo "<div class='evopad5 evobordert evoborderb'>";
-				    	echo "<input type='search' class='evoelm_sel2_search evomar0i evopad0-10' name='{$id}_s' value='' placeholder='". __('Type to search...','eventon')."' style='width:100%' />";
+				    	echo "<input type='search' class='evoelm_sel2_search evomar0i evopad0-10' name='{$id}_s' value='' placeholder='". esc_attr(__('Type to search...','eventon') )."' style='width:100%' />";
 					    echo "</div>";
 
 					    echo "<div class='evoelm_sel2_opt_list_in evobgcw'>";
 					    if (is_array($options)) {
 					        foreach ($options as $option => $option_val) {
-					            $is_selected = ($option == $selected_key) ? ' selected' : '';
-					            echo "<span class='evoelm_sel2_opt{$is_selected} evofz14 evocurp evodb evopad10 evobordert' data-value='{$option}'>{$option_val}</span>";
+					        	$is_selected = in_array($option, $selected_keys_array) ? ' selected' : '';
+					            echo "<span class='evoelm_sel2_opt{$is_selected} evofz14 evocurp evodb evopad10 evobordert evoposr' data-value='{$option}'>{$option_val}</span>";
 					        }
 					    }
 					     echo "</div>";
 
 				    echo "</div>";
 			    echo "</div>";
+
+			    echo $legend_code;
 
 			    echo "</div>";
 
@@ -633,6 +708,61 @@ class EVO_General_Elements extends EVO_Elm_Trigs{
 				echo'</p>';	
 			break;
 
+			// step options -- 5.0.13
+			case 'step_buttons':
+
+				echo "<div class='evo_elm_row evoelm_stepBTN {$id} {$row_class} evocurp evo_transit_all   ".($value=='yes'? 'on':'')."' style='{$row_style}' data-id='{$id}'>";
+					
+					
+					echo "<p class='evo_field_label'>". $label . "</p>";
+
+					$child_step = '';
+
+					// each initial options
+					echo "<div class='evodfx evofxww evogap10 evofxdrr evomarb10'>";
+						echo "<input class='evoelm_SB_val' type='hidden' name='{$id}' value='{$value}'/>";
+						foreach($options as $opKey => $opVal){
+
+							echo "<div class='evoelm_SB_trig evobr10 evopad10 evocurp evoborder evoHbgcPL ".( $value== $opKey ? 'evobgclpi evoclwi':'') ."' data-v='{$opKey}' data-t='par'>".  $opVal[0] ."</div>";
+							
+
+							// build child step
+							if( !empty( $opVal[1]) && is_array( $opVal[1]) ){
+								$childOP = $opVal[1];
+
+								$childLabel = $childOP[0];
+								$childOptions = $childOP[1];
+								$childID = $childOP[2];
+								$childValue = $childOP[3];
+								if( empty( $childValue ) && isset( $childOP[4])) $childValue = $childOP[4];
+
+								ob_start();
+
+								echo "<div class='evoelm_SB_child evoelm_key_{$opKey} ". ( $value == $opKey ? '':'evodn') ."' data-key='{$opKey}'>";
+								echo "<p class='evo_field_label'>". $childLabel . "</p>";
+								echo "<div class='evodfx evofxww evogap10 evofxdrr evomarb10' >";
+									echo "<input class='evoelm_SB_val' type='hidden' name='{$childID}' value='{$childValue}'/>";
+
+									foreach( $childOptions as $opCK => $opCV){
+										echo "<div class='evoelm_SB_trig evobr10 evopad10 evocurp evoborder evoHbgcPL ".( $childValue == $opCK ? 'evobgclpi evoclwi':'') ."' data-v='{$opCK}' data-t='child'>".  $opCV ."</div>";
+										
+									}
+								echo "</div>";
+								echo "</div>";
+								$child_step .= ob_get_clean();
+							}		
+						}
+					echo "</div>";
+
+					echo $child_step;
+					
+					echo $legend_code;
+					if(!empty( $legend )){	echo"<i class='evoop7 evomart5 evodb'>".$legend."</i>";}
+
+				echo "</div>";
+
+			break;
+			
 			// Block button @2.3.3
 			case 'block_button':
 				if(empty( $value) ) $value = 'no';
@@ -745,12 +875,13 @@ class EVO_General_Elements extends EVO_Elm_Trigs{
 			case 'icon_select':
 				$value = empty( $value) ? '' : $value;
 				
-				$close_ = $close ? '<em class="ajde_icon_close">X</em>':'';
+				$close_ = $close ? '<em class="ajde_icon_close evodfxi evofxaic evofxjcc evoposa evocurp evobgcg5 evoHbgcg10 evotrans evocg30"><i class="fa fa-xmark"></i></em>':'';
 				
-				echo "<p class='evo_elm_row icon faicon'>
-						<i class='evo_icons ajde_icons default fa ". esc_attr( $value )." ". (!$close ?'so':'')."' data-val='". esc_attr( $value )."'>". $close_ ."</i> 
-						<input type='hidden' name='". esc_attr( $id )."' id='". esc_attr( $id )."' value='". esc_attr( $value )."'></p>";			
-				if( !empty($legend)) echo "<p class='description'>". esc_html( $legend ) ."</p>";
+				echo "<p class='evo_elm_row icon faicon evodfx evofxdrr evofxaic evogap10 {$field_class}'>".
+					( !empty($name)? "<span class=''>$name</span>": '').
+						"<i class='evo_icons ajde_icons default evobgcg5 evoHbgcg10 fa {$value} ". (!$close ?'so':'')." evotrans' data-val='{$value}'>{$close_}</i> 
+						<input type='hidden' name='{$id}' id='{$id}' value='{$value}'></p>";			
+				if( !empty($legend)) echo "<p class='description'>{$legend}</p>";
 			break;
 			// afterstatement
 				case 'begin_afterstatement': 						
@@ -1553,16 +1684,14 @@ class EVO_General_Elements extends EVO_Elm_Trigs{
 		ob_start();
 
 		?>
-		<div id='evo_icons_data' style='display:none'>
-			<p class='evo_icon_search_bar evomar0'>
-				<input id='evo_icon_search' type='search' class='evo_icon_search' placeholder='<?php _e('Search icons by name','eventon');?>'/></p>
+		<div id='evo_icons_data' style='display:none'>			
 			<div class="evo_icon_selector fai_in">
-				<ul class="faicon_ul">
+				<ul class="faicon_ul evodfx evofxdrr evofxww evomar0i">
 				<?php
 				// $font_ passed from incldued font awesome file above
 				if(!empty($font_)){
 					foreach($font_ as $fa){
-						echo "<li data-v='". esc_attr( $fa )."'><i data-name='". esc_attr( $fa )."' class='fa ".esc_attr( $fa )."' title='". esc_attr( $fa )."'></i></li>";
+						echo "<li class='evo_icons_ico evofx_1 evocurp evopad10 evomar0i evotrans' data-v='".esc_attr( $fa )."'><i data-name='". esc_attr( $fa )."' class='fa ". esc_attr( $fa )."' title='". esc_attr( $fa ) ."'></i></li>";
 					}
 				}
 				?>						

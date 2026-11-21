@@ -115,6 +115,8 @@ $wp_date_format = $date_format;
 				'name'=> __('(Optional) Event timezone text','eventon'),
 				'value'=> $EVENT->get_prop('evo_event_timezone'),
 				'tooltip'=> __('Timezone text typed in here (eg. PST) will appear next to event time on calendar.','eventon'),
+				'field_class'=> 'evobgclwi',
+				'default'=> __('eg., PST','eventon'),
 				'nesting_end'=> true,
 			)
 		));

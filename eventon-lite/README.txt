@@ -5,7 +5,7 @@ Author URI: http://ashanjay.com/
 Tags: calendar, event calendar, virtual events, events, event management
 Requires at least: 6.0
 Tested up to: 7.1.4
-Stable tag: 2.5.11
+Stable tag: 2.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -38,7 +38,7 @@ Experience EventON Full version before you buy at **[EventON Full Demo](https://
 - Unlimited events, colors, and categories
 - Powerful repeating schedules (daily, weekly, monthly, yearly + custom)
 - Virtual events support
-- Google Maps + event organizers
+- Google Maps + event organizers + vendors
 - Search, filter, and sort events easily
 - SEO-ready with Event Schema & JSON-LD
 - Interactive Shortcode Generator + Gutenberg block
@@ -63,12 +63,14 @@ Experience EventON Full version before you buy at **[EventON Full Demo](https://
 - Repeating events (daily, weekly, monthly, yearly, custom)
 - Virtual events with attendance modes
 - Event location + Google Maps + Directions
-- Event organizers
+- Event organizers + Vendors
+- Event highlights
 - Custom meta fields
 - Event categories (multiple event types + tags)
 - Feature and prioritize important events
 - Different timezones per event + “view in visitor’s local time”
 - Add to Google Calendar & iCal
+- AI Assist with event content
 
 <strong>Discovery & Engagement</strong>
 
@@ -174,12 +176,10 @@ Check out **[all EventON Addons](https://www.myeventon.com/addons/)**.
 4. Live Now Calendar View
 5. Calendar Schedule View
 6. Calendar Mobile View
-7. Schedule view design
-8. EventON General Settings Page
-9. EventCard Designer Settings Page
-10. Language Settings Page
-11. Event Edit Page Settings
-12. All Events Edit Page
+7. EventON General Settings Page
+8. EventCard Designer Settings Page
+9. Language Settings Page
+10. Event Edit Page Settings
 
 == Installation ==
 
@@ -247,6 +247,17 @@ For support with the Lite version, visit [support forum here](https://wordpress.
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team helps validate, triage and handle any security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/9e5fbbf9-f1d1-4765-83e5-76b7743a35be)
 
 == Changelog ==
+= 2.6 (2026-11-20) = 
+ADDED: Highlights for events
+ADDED: Vendors for events
+ADDED: support for multiple organizers for an event
+ADDED: support for multiple organizer names on eventtop
+FIXED: Schema JSON description code issues
+FIXED: clean eventtop border color
+UPDATED: event edit combined learn more option into Other data settings
+UPDATED: Event edit UI
+UPDATED: Settings UI and layout designs
+
 = 2.5.11 (2026-10-29) =
 FIXED: unable to remove styles
 FIXED: XSS vulnerability with language var

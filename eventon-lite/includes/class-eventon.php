@@ -1,7 +1,7 @@
 <?php
 /**
  * EventON Lite Setup
- * @version 2.5.11
+ * @version 2.6
  * 
  */
 
@@ -11,14 +11,14 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 class EventON {
 
 	// defines
-		public $version = '2.5.11';
+		public $version = '2.6';
 				
 		public $template_url;
 		public $print_scripts=false;
 		public $full_link = 'https://myeventon.com/lite';
 
 		public $lang = 'L1';
-		public $assets_path, $cal, $calendar, $evo_generator, $frontend,$mdt,$temp,$shortcodes,$ajax,$rest,$cron,$elements,$shortcode_gen,$lightbox,$gen_int,$evosv,$webhooks, $helper, $evo_admin, $taxonomies;
+		public $assets_path, $cal, $calendar, $evo_generator, $frontend,$mdt,$temp,$shortcodes,$ajax,$rest,$cron,$elements,$shortcode_gen,$lightbox,$gen_int,$evosv,$webhooks, $helper, $evo_admin, $taxonomies, $high, $vendors;
 
 	// setup one instance of eventon
 		protected static $_instance = null;
@@ -34,6 +34,7 @@ class EventON {
 	public function __construct() {
 
 		$this->define_constants();	
+		add_action( 'init', array( $this, 'init' ), 0 );
 		$this->includes();
 		$this->init_hooks();	
 	}
@@ -44,7 +45,7 @@ class EventON {
 		add_action( 'after_setup_theme', array( $this, 'setup_environment' ) );
 		add_action( 'after_setup_theme', array( $this, 'include_template_functions' ), 11 );
 		add_action( 'init', array( $this, 'template_controls' ) );
-		add_action( 'init', array( $this, 'init' ), 0 );
+		
 
 		// Deactivation
 		register_deactivation_hook( AJDE_EVCAL_FILE, array($this,'deactivate'));
@@ -90,6 +91,8 @@ class EventON {
 
 		// post types
 		include_once( EVO_ABSPATH.'includes/class-evo-post-types.php' );
+		include_once( EVO_ABSPATH.'includes/class-vendors.php' );
+		include_once( EVO_ABSPATH.'includes/class-highlights.php' );
 		include_once( EVO_ABSPATH.'includes/class-search.php' );
 		include_once( EVO_ABSPATH.'includes/class-evo-datetime.php' );
 		include_once( EVO_ABSPATH.'includes/class-evo-helper.php' );
@@ -105,6 +108,7 @@ class EventON {
 			
 		include_once( EVO_ABSPATH.'includes/class-environment.php' );
 		include_once( EVO_ABSPATH.'includes/eventon-core-functions.php' );
+		include_once( EVO_ABSPATH.'includes/class-tax.php' );
 		include_once( EVO_ABSPATH.'includes/class-event.php' );
 		include_once( EVO_ABSPATH.'includes/class-frontend.php' );	
 		
@@ -120,6 +124,7 @@ class EventON {
 		include_once( EVO_ABSPATH.'includes/integration/class-intergration-visualcomposer.php' );	
 		include_once( EVO_ABSPATH.'includes/integration/elementor/class-elementor-init.php' );
 		include_once( EVO_ABSPATH.'includes/integration/openai/class-ai.php' );
+		include_once( EVO_ABSPATH.'includes/integration/paypal/class-paypal.php' );
 		
 		include_once( EVO_ABSPATH.'includes/class-evo-shortcodes.php' );
 
@@ -173,6 +178,8 @@ class EventON {
 		
 		$this->evo_generator	= $this->calendar = new EVO_generator();	
 		$this->frontend			= new evo_frontend();
+		$this->high				= new EVO_HIGH();
+		$this->vendors			= new EVO_Vendors();
 		$this->temp 			= new EVO_Temp();
 		$this->shortcodes		= new EVO_Shortcodes();	
 		
@@ -187,7 +194,7 @@ class EventON {
 		$GLOBALS['evo_shortcode_box'] = $this->shortcode_gen;
 
 		if ( is_admin() && current_user_can( 'manage_options' ) ) {
-	        $this->ensure_capabilities();
+	        $this->maybe_update_capabilities();
 	    }
 
 		if( $this->is_request('admin') ){
@@ -204,24 +211,20 @@ class EventON {
 	 * Ensures capabilities are up to date for the current plugin version.
 	 * @version 2.5.10
 	 */
-	private function ensure_capabilities() {
-	    $current_plugin_version = $this->version; 
-	    $installed_plugin_version = get_option( 'evo_caps_version' );
+	private function maybe_update_capabilities() {
+	    $current = $this->version; 
+	    $stored = get_option( 'evo_caps_version' );
 
-	    if ( $installed_plugin_version !== $current_plugin_version ) {
-	        
-	        // Run the heavy lifting function
+	    if ( version_compare( $stored, $current, '<' ) ) {
 	        $this->eventon_init_caps();
-	        update_option( 'evo_caps_version', $current_plugin_version );
+	        update_option( 'evo_caps_version', $current );
 	    }
 	}
 
 	private function eventon_init_caps(){
-		 $admin_role = get_role('administrator');
+		$admin_role = get_role('administrator');
 	    
-	    if ( ! $admin_role ) {
-	        return;
-	    }
+	    if ( ! $admin_role ) {    return;    }
 
 	    $capabilities = eventon_get_core_capabilities();
 	    
@@ -257,10 +260,11 @@ class EventON {
 		public function activate(){
 			// roles and capabilities
 			$this->eventon_init_caps();
-				
+			update_option( 'evo_caps_version', $this->version );
 
 			set_transient( '_evo_activation_redirect', 1, 60 * 60 );	
 			flush_rewrite_rules();	
+			
 			do_action('eventon_activate');
 		}	
 		

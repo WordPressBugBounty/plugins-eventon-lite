@@ -1,10 +1,142 @@
 /*
  * EventON Back end scripts for general backend of wordpress
- * @version 2.4.8
+ * @version 2.6
  */
 jQuery(document).ready(function($){	
 
 	const BB = $('body');
+
+	const EVO_Admin_handling = {
+
+		E:{
+			B: $('body'),
+			sp: $('#evo_sp'), // side panel content
+		},
+		init(){
+			const {E} = this;
+			E.B.on('click','.evopreventDefault', (e)=> this.handlePreventDefault(e));
+			// language
+			$('.evo_settings_toghead').on('click', (e) => this.handleLang_tog(e) );
+			$('#evo_btn_trig_search').on('click', (e) => this.handleLang_searchTog(e));
+			E.B.on('click', '.evo_lang_export_btn_open', (e) => this.handLang_export_menu(e));
+			E.B.on('click', '.evo_lang_export_btn', (e) => this.handLang_export(e));
+			this.handLang_import_finish();
+		},
+		handLang_import_finish(){
+				// import language
+				$('body').on('evo_data_uploader_submitted', function(event, reader_event, msg_elm, upload_box){
+
+					if( $(upload_box).data('id') != 'evo_language_upload') return;
+
+					var csvData = reader_event.target.result;
+
+		            var allTextLines = csvData.split(/\r\n|\n/);
+		            //console.log(allTextLines[0]);
+		            for (var i=0; i<allTextLines.length; i++) {
+		            	var data = allTextLines[i].split(',');
+
+		            	// update new values
+
+		            	$('#evcal_2').find('input[name="'+data[0]+'"]').val(data[1]).siblings('em').text( data[1] ); // for vars
+		            	$('#evcal_2').find('input[for="'+data[0]+'"]').val(data[1]); // for text strings
+		            	
+		            	msg_elm.html('Updating language values.');   
+		        	}
+
+		        	msg_elm.html('Language fields updated. Please save changes.');   
+				});
+			},
+			handLang_export_menu(e){
+				const {E} = this; e.preventDefault();
+				const $el = $(e.currentTarget);
+
+				$(document).on('click', function (e) {
+			        if (!$(e.target).closest('.evo_lang_export_btn_menu').length) {
+			            $('.evo_lang_export_btn_menu').toggleClass('evodni');
+			        }else{
+			        	E.B.find('.evo_lang_export_btn_menu').toggleClass('evodni');
+			        }
+			    });
+
+				
+			},
+			handLang_export(e){
+				const {E} = this; e.preventDefault();
+
+				const $el = $(e.currentTarget);
+				const type = $el.data('t');
+				const selection = $('.evo_lang_selection').val() || 'data'; // Fallback if selection is empty
+	    		const filename = `evo_lang_${selection}.csv`;
+
+				// Add column headers
+	    		var csvData = ['Field,Value,Label'];
+
+	    		$('#evcal_2').find('input').each(function() {
+			        const $input = $(this);
+			        let field = '';
+
+			        if (type === 'var') {
+			            field = $input.attr('name');
+			        } else {
+			            // Use 'for' (common for labels/checkboxes) or 'name'
+			            field = $input.attr('for') || $input.attr('name');
+			        }
+
+			        if (field === undefined) return;
+
+			        const value = $input.val() || '';
+			        const label = $input.data('label') || '';
+
+			        /**
+			         * CSV ESCAPING:
+			         * We wrap fields in double quotes and escape any existing double quotes 
+			         * by doubling them (" -> ""). This prevents commas in values from 
+			         * breaking the CSV structure.
+			         */
+			        const escapeCSV = (str) => `"${String(str).replace(/"/g, '""')}"`;
+
+			        csvData.push(`${escapeCSV(field)},${escapeCSV(value)},${escapeCSV(label)}`);
+			    });
+
+				const csvString = csvData.join('\n');
+
+				const blob = new Blob([csvString], { type: 'text/csv;charset=UTF-8;' });
+
+			    // 3. Create a temporary URL for the Blob
+			    const url = URL.createObjectURL(blob);
+
+			    // 4. Create a hidden anchor element to trigger the download
+			    const link = document.createElement('a');
+			    link.href = url;
+			    link.setAttribute('download', filename);
+			    link.style.display = 'none'; // Keep it invisible
+
+			    // 5. Append to body, click it, and remove it
+			    document.body.appendChild(link);
+			    link.click();
+			    document.body.removeChild(link);
+
+			    // 6. Clean up the temporary URL object to save memory
+			    URL.revokeObjectURL(url);
+
+			    return;
+			},
+
+		handlePreventDefault(e){ e.preventDefault();},	
+		// lang
+		handleLang_searchTog(e){
+			const {E} = this; e.preventDefault();
+			E.B.find('.evolang_search_box').toggleClass('evodni').find('input').focus();
+		},
+		handleLang_tog(e){
+			const $el = $(e.currentTarget);
+			$el.next('.evo_settings_togbox').toggle();
+			$el.toggleClass('close');
+		},
+
+	}
+
+	EVO_Admin_handling.init();
 	
 // color picker
 	if( $.isFunction($.fn.ColorPicker) ) { 
@@ -146,150 +278,7 @@ jQuery(document).ready(function($){
 		});
 	});
 
-// Side Panel for admin
-// @since 4.5.2 @updated 4.5.2
-	$('body').on('click','.evosp_trigger', function(event){
-		if( event !== undefined ){
-			event.preventDefault();
-			event.stopPropagation();
-		}
 
-		const el = $(this);
-
-		el.addClass('evo_sp_trig_on');
-
-		// spv = side panel values
-		el.evo_open_sidepanel( el.data('d') , el.data('spv') );
-	});
-	$('body').on('click','.evosp_close', function(event){
-		if( event !== undefined ){
-			event.preventDefault();
-			event.stopPropagation();
-		}
-		
-		$(this).evo_close_sidepanel(  );
-	});
-
-	$.fn.evo_open_sidepanel = function(opt, spv){
-		var defs = {
-			'uid':'',
-			'end':'admin', // admin or client
-			'hide_sp':false,
-			'hide_message':false,
-			'title':'',
-			'sp_title':'',
-			'content_id':'',  // only to load dynamic content
-			'content_load_delay':0,
-			'ajax':'no',
-			'ajax_data':'',		
-			'other_data':{}	
-		}
-		var OO = $.extend({}, defs, opt);
-		//console.log(OO);
-
-		const SP = $('body').find('.evo_sp');
-
-		// structure
-			const load_html = "<div class='evo_loading_bar_holder h100'><div class='evo_loading_bar wid_50 hi_50'></div><div class='evo_loading_bar hi_100'></div><div class='evo_loading_bar'></div><div class='evo_loading_bar'></div><div class='evo_loading_bar hi_50'></div></div>";
-
-			SP.html("<div class='evosp_in "+ OO.uid +"'><span class='evosp_close'><i class='fa fa-multiply'></i></span><div class='evosp_head'>"+OO.sp_title+"</div><div id='evops_content' class='evosp_body'>"+load_html+"</div><div class='evosp_foot'><p class='message'></p></div></div>");
-
-			SP.addClass('show');
-
-			const SP_body = SP.find('.evosp_body');
-			const SP_head = SP.find('.evosp_head');
-			const SP_foot = SP.find('.evosp_foot');
-
-		// load using content
-		if( OO.content_id != ''){
-			if( OO.content_load_delay > 0){
-				setTimeout(function(){
-					SP_body.html( BB.find('#'+ OO.content_id ).html() );
-				}, OO.content_load_delay );
-			}else{
-				SP_body.html( BB.find('#'+ OO.content_id ).html() );
-			}
-			
-		}
-
-		// run ajax to load content for the lightbox inside
-			if( OO.ajax == 'yes' && OO.ajax_data != ''){
-
-				var passing_data = {
-					ajaxdata: OO.ajax_data, 
-					uid: OO.uid ,
-					end: OO.end,
-					load_new_content: true,
-					load_new_content_id: 'evops_content',
-					lightbox_loader:false
-				};
-
-				SP.evo_admin_get_ajax( passing_data );
-			}
-
-		// populate new content with spv values
-			if( spv != ''){
-				BB.on('evo_ajax_success_'+ OO.uid , function(){
-					$('#evops_content').find('input, select').each(function(){
-						var fel = $(this);
-						$.each(spv,function(index, val){
-							if( fel.attr('name') == index){
-
-								if( val == 'no' || val == 'yes') fel.evo_elm_change_yn_btn( val );
-								fel.val( val );
-							}
-						});					
-					});
-				});
-			}
-  		
-  		BB.trigger('evo_sp_opened_'+OO.uid, OO);
-  		BB.trigger('evo_sp_opened', OO);
-  	}
-
-  	$.fn.evo_savevals_sidepanel = function(spv){
-  		const el = BB.find('.evo_sp_trig_on');
-
-  		el.data('spv', spv);
-  		el.removeClass('evo_sp_trig_on');
-  	}
-
-  	// CLOSE sidepanel
-  	$.fn.evo_close_sidepanel = function(opt){
-  		SP = BB.find('.evo_sp');
-
-  		var defaults = { 'delay':500};
-
-		if( !(SP.hasClass('show')) ) return;
-
-		var OO = $.extend({}, defaults, opt);
-
-		BB.trigger('evo_sp_closed',[ SP ]);
-
-  		SP.removeClass('show');
-  		setTimeout(function(){	SP.html('');	}, OO.delay );
-  	}
-
-  	$.fn.evo_showmsg_sidepanel = function(){
-  		var defaults = { 
-			'type':'good',
-			'message':'',
-			'hide_message': false,// hide message after some time pass time or false
-			'hide_sp': false, // hide lightbox after some time of false
-		}; var OO = $.extend({}, defaults, opt);
-
-		const SP = $('body').find('#evo_sp');
-
-		SP.find('.message').removeClass('bad good').addClass( OO.type ).html( OO.message ).fadeIn();
-
-		if( OO.hide_message ) setTimeout(function(){  SP.evo_hidemsg_sidepanel() }, OO.hide_message );
-
-		if( OO.hide_lightbox ) SP.evo_close_sidepanel({ delay: OO.hide_lightbox });
-  	}
-  	$.fn.evo_hidemsg_sidepanel = function(opt){
-		SP = this;
-		SP.find('p.message').hide();
-	}
 
 // LIGHTBOX function 
 	// since 4.2 moved to funtctions
@@ -1020,11 +1009,6 @@ jQuery(document).ready(function($){
 		    //console.log($(this).val() + ' / ' + slug + ' / ' + value);
 		});
 
-	// toggeling language subheaders
-		$('.evo_settings_toghead').on('click',function(){
-			$(this).next('.evo_settings_togbox').toggle();
-			$(this).toggleClass('close');
-		});
 
 	// Search text strings in language @4.7
 		$('.evo_lang_search_in').on('input change keyup paste',function(){

@@ -1,7 +1,7 @@
 <?php
 /**
  * Function ajax for backend
- * @version   2.4.9
+ * @version   2.6
  */
 class EVO_admin_ajax{
 	public $post_data;
@@ -14,6 +14,8 @@ class EVO_admin_ajax{
 			'export_settings'		=>'export_settings',
 			'get_import_settings'	=>'get_import_settings',
 			'import_settings'		=>'import_settings',
+
+			'get_import_lang'		=>'get_import_lang',
 			
 			'rel_event_list'		=>'rel_event_list',
 			'get_latlng'				=>'get_latlng',
@@ -556,6 +558,28 @@ class EVO_admin_ajax{
 			}
 
 			wp_send_json($json); 
+		}
+
+	// Import Lang
+		public function get_import_lang(){
+			// Validate request
+			EVO()->helper->validate_request('nn','eventon_admin_nonce', 'edit_eventons', true ,true);	
+			$output = array('status'=>'bad','msg'=>'');
+
+			ob_start();
+
+			EVO()->elements->print_import_box_html(array(
+				'box_id'=>'evo_language_upload',
+				'title'=>__('Upload CSV Lanague File Form'),
+				'message'=>__('NOTE: You can only upload language data as .csv file'),
+				'file_type'=>'.csv',
+				'type'		=> 'inlinebox'
+			));
+
+			$output['status'] = 'good';
+			$output['content'] = ob_get_clean();
+
+			wp_send_json($output); wp_die();
 		}
 
 	// import settings

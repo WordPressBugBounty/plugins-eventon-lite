@@ -1,7 +1,7 @@
 <?php
 /**
  * EventON Various admin settings view designer
- * @version 2.5
+ * @version 2.6
  */
 
 class EVO_Settings_Designer{
@@ -11,767 +11,793 @@ class EVO_Settings_Designer{
         'hiddensection_open', 'hiddensection_close',
         'sub_section_open', 'sub_section_close'
     ];
+    private const FONT_SIZES = [
+        '10px','11px','12px','13px','14px','16px','18px','20px',
+        '22px','24px','28px','30px','36px','42px','48px','54px','60px'
+    ];
+    private const OPACITY_VALUES = ['0.0','0.1','0.2','0.3','0.4','0.5','0.6','0.7','0.8','0.9','1'];
+    private const FONT_STYLES = ['normal','bold','italic','bold-italic'];
+
 	// Print Main Settings Form Content
 	public function print_ajde_customization_form($cutomization_pg_array, $data, $extra_tabs=''){
 		$this->print_main_settings($cutomization_pg_array, $data, $extra_tabs );
 	}
-	function print_main_settings($cutomization_pg_array, $data, $extra_tabs=''){
-		
-		$textdomain = 'eventon';
-		
-		// initial variables
-			$font_sizes = array('10px','11px','12px','13px','14px','16px','18px','20px', '22px', '24px','28px','30px','36px','42px','48px','54px','60px');
-			$opacity_values = array('0.0','0.1','0.2','0.3','0.4','0.5','0.6','0.7','0.8','0.9','1',);
-			$font_styles = array('normal','bold','italic','bold-italic');
-			
-			$__no_hr_types = array('begin_afterstatement','end_afterstatement','hiddensection_open','hiddensection_close','sub_section_open','sub_section_close');
-		
-			//define variables
-			$leftside=$rightside='';
-			$count=1;
-
-		// icon selection
-			$rightside.= EVO()->elements->get_icon_html();
-		
-		// different types of content
-			/*
-				notice, image, icon, subheader, note, checkbox, text. textarea, font_size, font_style, border_radius, color, fontation, multicolor, radio, dropdown, checkboxes, yesno, begin_afterstatement, end_afterstatement, hiddensection_open, hiddensection_close, customcode
-			*/
-
-		foreach($cutomization_pg_array as $cpa => $cpav){								
-			// left side tabs with different level colors
-			$ls_level_code = (isset($cpav['level']))? 'class="'.$cpav['level'].'"': null;
-			
-			$leftside .= "<li ".$ls_level_code."><a class='evosetting_nav_a ".( ($count==1)?'focused':null)."' data-d='{$cpav['tab_name']}' data-c_id='".$cpav['id']."' title='".$cpav['tab_name']."'><i class='fa fa-".( !empty($cpav['icon'])? $cpav['icon']:'edit')."'></i>".__($cpav['tab_name'],$textdomain)."</a></li>";
-
-			$tab_type = (isset($cpav['tab_type'] ) )? $cpav['tab_type']:'';
-			if( $tab_type !='empty'){ // to not show the right side
-
-				
-				$icon = $cpav['icon'] ?? 'edit';
-	            $icon_html = "<i class='fa fa-$icon'></i>";
-	            $tab_icon = "<i class='fa fa-{$icon} evofz24 evomarr10'></i>";
-
-				// RIGHT SIDE
-				$display = ($cpav['display'] ?? '') === 'show' ? '' : 'display:none';
-
-
-				$rightside.= "<div id='setting_".$cpav['id']."' data-setting='".$cpav['id']."' style='".$display."' class='nfer'>
-					<h3 class='evodfx evofxdrr evofxaic'>$tab_icon" . __($cpav['name'], 'eventon') . "</h3>
-					";
-
-					if(!empty($cpav['description']))
-						$rightside.= "<p class='tab_description'>".$cpav['description']."</p>";
-				
-				$rightside.="<em class='hr_line'></em>";					
-					
-
-				// EACH field
-				foreach($cpav['fields'] as $field){
-
-
-					if( !isset($field['type'])) continue;
-
-					$type = $field['type'];
-					$id = $field['id'] ?? '';
-        			$value = $data[$id] ?? ($field['default'] ?? '');
-        			$name = $field['name'] ?? '';
-        			$legend_code = $this->get_legend($field);
-        			$skip_hr = in_array($type, self::NO_HR_TYPES, true) || !empty($field['afterstatement']);
-
-					// field value
-					$_value = ( !empty( $field['id']) && !empty($data[$field['id']]) && !is_array($data[$field['id']])) ? 
-							stripslashes( $data[$field['id']] ):null;
-
-					if($type=='text' || $type=='textarea'){
-						$FIELDVALUE = (!empty($data[ $field['id']]))? 
-							htmlspecialchars( stripslashes($data[ $field['id']]) ): 
-								null;
-
-						// time format with slashes
-						if( $field['id'] == 'evo_timeF_tf') $FIELDVALUE = empty($data[ $field['id']])? null: 
-							htmlspecialchars( $data[ $field['id']] );
-					}
-					
-					// switch statements	
-					switch ( $type ){
-
-						// default field to use EVO Elements
-						default:
-							$field['value'] = $_value;
-							$rightside .= EVO()->elements->get_element( $field );
-						break;
-
-						// notices
-						case 'notice':
-							$rightside .= EVO()->elements->get_element([
-			                    'type' => 'notice',
-			                    'name' => $name . ( $legend ?? ''),
-			                    'row_class' => 'ajdes_notice'
-			                ]) ;
-							
-						break;
-						//IMAGE
-						case 'image':
-							$image = ''; 
-							$meta = isset($data[$field['id']])? $data[$field['id']]:false;
-							
-							$preview_img_size = (empty($field['preview_img_size']))?'medium'
-								: $field['preview_img_size'];
-							
-							$rightside.= "<div id='pa_".$field['id']."'><p>".$field['name'].$legend_code."</p>";
-							
-							if ($meta) { $image = wp_get_attachment_image_src($meta, $preview_img_size); $image = $image[0]; } 
-							
-							$display_saved_image = (!empty($image))?'block':'none';
-							$opp = ($display_saved_image=='block')? 'none':'block';
-
-							$rightside.= "<p class='ajde_image_selector'>";
-							$rightside.= "<span class='ajt_image_holder' style='display:{$display_saved_image}'><b class='ajde_remove_image'>X</b><img src='{$image}'/></span>";
-							$rightside.= "<input type='hidden' class='ajt_image_id' name='{$field['id']}' value='{$meta}'/>";
-							$rightside.= "<input type='button' class='ajt_choose_image button' style='display:{$opp}' value='".__('Choose an Image','ajde')."'/>";
-							$rightside.= "</p></div>";
-							
-						break;
-
-						case 'icon_selection':
-
-							$html = '';
-							$html.= "<div class='row_faicons_collection evodfx evogap15 evofx_ww'>";
-
-							
-							// each icon
-							foreach( $field['icons'] as $icon_ar ){
-								$html.= "<div class='evo_settings_icon_box evodfx evobr15 evofx_dr_c evopad20 evocurp evo_transit_all'>";
-
-								$field_value = (!empty($data[ $icon_ar['id']]) )? 
-								$data[ $icon_ar['id']]:$icon_ar['default'];
-
-							
-								// code
-								$html .= EVO()->elements->get_element(array(
-									'type'=>'icon_select',
-									'id'=> $icon_ar['id'],
-									'value'=> $field_value,
-									'close'=>false,
-								));
-								$html .= "<p class='fieldname'>".__($icon_ar['name'],$textdomain)."</p>";
-								$html.= "</div>";
-							}
-
-							$html.= "</div>";
-
-							$rightside.= $html;
-
-						break;
-						
-						case 'icon':
-							$field_value = (!empty($data[ $field['id']]) )? 
-								$data[ $field['id']]:$field['default'];
-
-							$rightside.= "<div class='row_faicons'><p class='fieldname'>".__($field['name'],$textdomain)."</p>";
-							
-							// code
-							$rightside .= EVO()->elements->get_element(array(
-								'type'=>'icon_select',
-								'id'=> $field['id'],
-								'value'=> $field_value,
-								'close'=>false,
-							));
-							
-							$rightside.= "<div class='clear'></div></div>";
-						break;
-
-						case 'subheader':
-							$rightside.= "<h4 class='acus_subheader'>".__($field['name'],$textdomain)."</h4>";
-						break;
-						case 'note':
-							$rightside.= "<p class='ajde_note'><span class='evodb evoop7'>".__($field['name'],$textdomain)."</span></p>";
-						break;
-						case 'hr': $rightside.= "<em class='hr_line'></em>"; break;
-						case 'checkbox':
-							$this_value= (!empty($data[ $field['id']]))? $data[ $field['id']]: null;						
-							$rightside.= "<p><input type='checkbox' name='".$field['id']."' value='yes' ".(($this_value=='yes')?'checked="/checked"/':'')."/> ".$field['name']."</p>";
-						break;
-						case 'text':
-			               
-			                $val = htmlspecialchars($data[$id] ?? '', ENT_QUOTES);
-			                
-			                $rightside.= EVO()->elements->get_element([
-			                    'type' => 'text',
-			                    'id' => $id,
-			                    'name' => $name . $legend_code,
-			                    'value' => $val,
-			                    'default' => $field['default'] ?? '',
-			                    'tooltip' => $field['tooltip'] ?? '',
-			                    'tooltip_position' => 'L',
-			                    'hideable'=> ( !empty($field['hideable']) && !empty($data[$id]) ),
-			                    'placeholder'=> ( $field['default'] ?? '' ),
-			                ]);
-
-			            break;
-
-						case 'textarea':
-							
-							$_value = isset($data[$field['id']])? stripslashes( $data[$field['id']] ):null;
-							
-							$rightside .= EVO()->elements->get_element(array(
-								'type'		=>'textarea',
-								'id'		=>$field['id'],
-								'name'		=> $name,
-								'tooltip'	=> $tooltip_content,
-								'tooltip_position'=> 'L',
-								'value'		=> $_value,
-								'default'	=> ( (!empty($field['default']) )? $field['default'] :null ),
-							));
-
-						break;
-						case 'wysiwyg':
-							
-							$_value = isset($data[$field['id']])? stripslashes( $data[$field['id']] ):null;
-
-							$rightside .= EVO()->elements->get_element(array(
-								'type'		=>'wysiwyg',
-								'id'		=>$field['id'],
-								'name'		=> __($field['name'],$textdomain),
-								'tooltip'	=> $tooltip_content,
-								'tooltip_position'=> 'L',
-								'value'		=> $_value,
-								'default'	=> ( (!empty($field['default']) )? $field['default'] :null ),
-							));
-
-						break;
-						case 'font_size':
-							$rightside.= "<p>".__($field['name'],$textdomain)." <select name='".$field['id']."'>";
-								$ajde_fval = $data[ $field['id'] ];
-								
-								foreach($font_sizes as $fs){
-									$selected = ($ajde_fval == $fs)?"selected='selected'":null;	
-									$rightside.= "<option value='$fs' ".$selected.">$fs</option>";
-								}
-							$rightside.= "</select></p>";
-						break;
-						case 'opacity_value':
-							$rightside.= "<p>".__($field['name'],$textdomain)." <select name='".$field['id']."'>";
-								$ajde_fval = $data[ $field['id'] ];
-								
-								foreach($opacity_values as $fs){
-									$selected = ($ajde_fval == $fs)?"selected='selected'":null;	
-									$rightside.= "<option value='$fs' ".$selected.">$fs</option>";
-								}
-							$rightside.= "</select></p>";
-						break;
-						case 'font_style':
-							$rightside.= "<p>".__($field['name'],$textdomain)." <select name='".$field['id']."'>";
-								$ajde_fval = $data[ $field['id'] ];
-								foreach($font_styles as $fs){
-									$selected = ($ajde_fval == $fs)?"selected='selected'":null;	
-									$rightside.= "<option value='$fs' ".$selected.">$fs</option>";
-								}
-							$rightside.= "</select></p>";
-						break;
-						case 'border_radius':
-							$rightside.= "<p>".__($field['name'],$textdomain)." <select name='".$field['id']."'>";
-									$ajde_fval = $data[ $field['id'] ];
-									$border_radius = array('0px','2px','3px','4px','5px','6px','8px','10px');
-									foreach($border_radius as $br){
-										$selected = ($ajde_fval == $br)?"selected='selected'":null;	
-										$rightside.=  "<option value='$br' ".$selected.">$br</option>";
-									}
-							$rightside.= "</select></p>";
-						break;
-						case 'color':
-
-							// default hex color
-							$hex_color = (!empty($data[ $field['id']]) )? 
-								$data[ $field['id']]:$field['default'];
-							$hex_color_val = (!empty($data[ $field['id'] ]))? $data[ $field['id'] ]: null;
-
-							// RGB Color for the color box
-							$rgb_color_val = (!empty($field['rgbid']) && !empty($data[ $field['rgbid'] ]))? $data[ $field['rgbid'] ]: null;
-							$__em_class = (!empty($field['rgbid']))? ' rgb': null;
-
-							$rightside.= "<p class='acus_line color'>
-								<em><span class='colorselector{$__em_class}' style='background-color:#".$hex_color."' hex='".$hex_color."' title='".$hex_color."'></span>
-								<input name='".$field['id']."' class='backender_colorpicker evocolorp_val' type='hidden' value='".$hex_color_val."' default='".$field['default']."'/>";
-							if(!empty($field['rgbid'])){
-								$rightside .= "<input name='".$field['rgbid']."' class='rgb' type='hidden' value='".$rgb_color_val."' />";
-							}
-							$rightside .= "</em>".__($field['name'],$textdomain)." </p>";					
-						break;					
-
-						case 'fontation':
-
-							$variations = $field['variations'];
-							$rightside.= "<div class='row_fontation'><p class='fieldname'>".__($field['name'],$textdomain)."</p>";
-
-							foreach($variations as $variation){
-								switch($variation['type']){
-									case 'color':
-										// default hex color
-										$hex_color = (!empty($data[ $variation['id']]) )? 
-											$data[ $variation['id']]:$variation['default'];
-										$hex_color_val = (!empty($data[ $variation['id'] ]))? $data[ $variation['id'] ]: null;
-										
-										$title = (!empty($variation['name']))? $variation['name']:$hex_color;
-										$_has_title = (!empty($variation['name']))? true:false;
-
-										// code
-										$rightside.= "<p class='acus_line color'>
-											<em><span id='{$variation['id']}' class='colorselector evotooltipfree ".( ($_has_title)? 'hastitle': '')."' style='background-color:#".$hex_color."' hex='".$hex_color."' title='".$title."' alt='".$title."'></span>
-											<input name='".$variation['id']."' class='backender_colorpicker evocolorp_val' type='hidden' value='".$hex_color_val."' default='".$variation['default']."'/></em></p>";
-
-									break;
-
-									case 'font_style':
-										$rightside.= "<p style='margin:0'><select title='".__('Font Style',$textdomain)."' name='".$variation['id']."'>";
-												$f1_fs = (!empty($data[ $variation['id'] ]))?
-													$data[ $variation['id'] ]:$variation['default'] ;
-												foreach($font_styles as $fs){
-													$selected = ($f1_fs == $fs)?"selected='selected'":null;	
-													$rightside.= "<option value='$fs' ".$selected.">$fs</option>";
-												}
-										$rightside.= "</select></p>";
-									break;
-
-									case 'font_size':
-										$rightside.= "<p style='margin:0'><select title='".__('Font Size',$textdomain)."' name='".$variation['id']."'>";
-												
-												$f1_fs = (!empty($data[ $variation['id'] ]))?
-													$data[ $variation['id'] ]:$variation['default'] ;
-												
-												foreach($font_sizes as $fs){
-													$selected = ($f1_fs == $fs)?"selected='selected'":null;	
-													$rightside.= "<option value='$fs' ".$selected.">$fs</option>";
-												}
-										$rightside.= "</select></p>";
-									break;
-									
-									case 'opacity_value':
-										$rightside.= "<p style='margin:0'><select title='".__('Opacity Value',$textdomain)."' name='".$variation['id']."'>";
-												
-												$f1_fs = (!empty($data[ $variation['id'] ]))?
-													$data[ $variation['id'] ]:$variation['default'] ;
-												
-												foreach($opacity_values as $fs){
-													$selected = ($f1_fs == $fs)?"selected='selected'":null;	
-													$rightside.= "<option value='$fs' ".$selected.">$fs</option>";
-												}
-										$rightside.= "</select></p>";
-									break;
-								}
-
-								
-							}
-							$rightside.= "<div class='clear'></div></div>";
-						break;
-
-						case 'multicolor':
-
-							$variations = $field['variations'];
-
-							$rightside.= "<div class='row_multicolor' style='padding-top:10px'>";
-
-							foreach($variations as $variation){
-								// default hex color
-								$hex_color = (!empty($data[ $variation['id']]) )? 
-									$data[ $variation['id']]:$variation['default'];
-								$hex_color_val = (!empty($data[ $variation['id'] ]))? $data[ $variation['id'] ]: null;
-
-								$rightside.= "<p class='acus_line color'>
-								<em data-name='".__($variation['name'],$textdomain)."'><span id='{$variation['id']}' class='colorselector evotooltipfree' style='background-color:#".$hex_color."' hex='".$hex_color."' title='".$hex_color."'></span>
-								<input name='".$variation['id']."' class='backender_colorpicker evocolorp_val' type='hidden' value='".$hex_color_val."' default='".$variation['default']."'/></em></p>";
-							}
-
-							$rightside.= "<p class='multicolor_alt'></p></div>";
-
-						break;
-
-						case 'radio':
-							$rightside.= "<p class='acus_line acus_radio'>".__($field['name'],$textdomain)."</br>";
-							$cnt =0;
-							foreach($field['options'] as $option=>$option_val){
-								$this_value = (!empty($data[ $field['id'] ]))? $data[ $field['id'] ]:null;
-								
-								$checked_or_not = ((!empty($this_value) && ($option == $this_value) ) || (empty($this_value) && $cnt==0) )?
-									'checked=\"checked\"':null;
-
-								$option_id = $field['id'].'_'. (str_replace(' ', '_', $option_val));
-								
-								$rightside.="<em><input id='".$option_id."' type='radio' name='".$field['id']."' value='".$option."' "
-								.  $checked_or_not  ."/><label class='ajdebe_radio_btn' for='".$option_id."'><span class='fa'></span>".__($option_val,$textdomain)."</label></em>";
-								
-								$cnt++;
-							}						
-							$rightside.= $legend_code."</p>";
-							
-						break;
-						case 'dropdown':
-							
-							$dropdown_opt = (!empty($data[ $field['id'] ]))? $data[ $field['id'] ]
-								:( !empty($field['default'])? $field['default']:null);
-							
-							$rightside.= "<p class='acus_line {$field['id']}'>".__($field['name'],$textdomain)." <select class='ajdebe_dropdown' name='".$field['id']."'>";
-							
-							if(is_array($field['options'])){
-								foreach($field['options'] as $option=>$option_val){
-									$rightside.="<option name='".$field['id']."' value='".$option."' "
-									.  ( ($option == $dropdown_opt)? 'selected=\"selected\"':null)  ."> ".$option_val."</option>";
-								}	
-							}					
-							$rightside.= "</select>";
-
-								// description text for this field
-								if(!empty( $field['desc'] )){
-									$rightside.= "<br/><i style='opacity:0.6'>".$field['desc']."</i>";
-								}
-							$rightside.= $legend_code."</p>";						
-						break;
-						case 'checkboxes':
-							
-							$meta_arr= (!empty($data[ $field['id'] ]) )? $data[ $field['id'] ]: [];
-							$default_arr= (!empty($field['default'] ) )? $field['default']: null;
-
-							ob_start();
-
-							echo EVO()->elements->get_element(array(
-								'type'=> 'checkbox',
-								'id'=> $field['id'],
-								'name'=> __($field['name'],$textdomain),
-								'options'=> $field['options'],
-								'value'=> $meta_arr
-							));		
-
-							$rightside.= ob_get_clean();
-							
-						break;
-
-						/**
-						 * Form fields builder
-						 * @version 4.9
-						 */
-						case 'form_fields':
-
-						break; 
-
-						// rearrange field
-							// fields_array - array(key=>var)
-							// order_var
-							// selected_var
-							// title
-							// (o)notes
-						case 'rearrange':
-
-							ob_start();
-								$_ORDERVAR = $field['order_var'];
-								$_SELECTEDVAR = $field['selected_var'];
-								$_FIELDSar = $field['fields_array']; // key(var) => value(name)
-								$_fields_order_string = '';
-								$SAVED_ORDER = false;			
-
-								// saved order
-									if(!empty($data[$_ORDERVAR])){								
-										
-										$allfields_ = explode(',',$data[$_ORDERVAR]);
-										$fieldsx = array();
-										foreach($allfields_ as $fielders){									
-											if(!in_array($fielders, $fieldsx)){
-												$fieldsx[]= $fielders;
-											}
-										} 
-										$_fields_order_string = implode(',', $fieldsx);
-										$SAVED_ORDER = array_filter(explode(',', $_fields_order_string));	
-
-
-									}	
-								
-								// already selected values from prev saved data
-									$SELECTED = (!empty($data[$_SELECTEDVAR]))?
-										( (is_array( $data[$_SELECTEDVAR] ))?
-											$data[$_SELECTEDVAR]:
-											array_filter( explode(',', $data[$_SELECTEDVAR]))):
-										array();
-
-								// unselectable fields
-									$_unselectable_fields = !empty($field['unselectable_fields']) && is_array( $field['unselectable_fields'] ) ? $field['unselectable_fields']: false;
-									if( $_unselectable_fields ){
-										if( is_array($SELECTED) ){
-											$SELECTED = array_merge( $SELECTED, $_unselectable_fields );
-										}else{
-											$SELECTED = $_unselectable_fields;
-										}
-									}
-
-
-								// get a string value of selected field names
-								$SELECTED_VALS = (is_array($SELECTED))? implode(',', $SELECTED): $SELECTED;
-	
-
-								echo "<div class='evosetting_rearrange_box'>";
-								echo '<h4 class="acus_subheader">'.$field['title'].'</h4>';
-								echo !empty($field['notes'])? '<p><i>'.$field['notes'].'</i></p>':'';
-								echo '<input class="ajderearrange_order" name="'.$_ORDERVAR.'" value="'.$_fields_order_string.'" type="hidden"/>';
-								echo '<input class="ajderearrange_selected" type="hidden" name="'.$_SELECTEDVAR.'" value="'.( (!empty($SELECTED_VALS))? $SELECTED_VALS:null).'"/>';
-
-
-								// add secondary toggle data values
-								$secondary_data_array = array();
-								if( !empty($field['seondary_toggle_data']) && isset( $field['seondary_toggle_data']['key'])){
-
-									$_secondary_toggle_data_key = esc_attr( $field['seondary_toggle_data']['key'] );
-									$secondary_data_array = !empty( $data[ $_secondary_toggle_data_key ] ) && is_array( $data[ $_secondary_toggle_data_key ] ) ? 
-										$data[ $_secondary_toggle_data_key ] : array();
-
-									// create string of values if not empty
-									$_secondary_data_saved_vals_string = '';
-									if( count( $secondary_data_array ) > 0 )
-										$_secondary_data_saved_vals_string = array_filter( explode(',', $secondary_data_array ) );
-
-									echo '<input class="ajderearrange_secondary" type="hidden" name="'.$_secondary_toggle_data_key.'" value="'. $_secondary_data_saved_vals_string .'"/>';
-								}
-								
-								echo '<div id="ajdeEVC_arrange_box" class="evosetting_arrange_box ajderearrange_box '.$field['id'].'">';
-
-
-								// build the fields for the form
-								$__new_form_data = array();
-
-									// if an order array exists --> rearrange the order of the fields
-										if($SAVED_ORDER){
-
-											// Reorder $_FIELDSar to match $SAVED_ORDER
-		    								$_FIELDSar = array_replace(array_flip($SAVED_ORDER), $_FIELDSar);
-
-		    								/*
-		    								 // Extract fields that are in $SAVED_ORDER (in the order of $SAVED_ORDER)
-										    $orderedFields = array_intersect_key($_FIELDSar, array_flip($SAVED_ORDER));
-
-										    // Extract fields that are NOT in $SAVED_ORDER (remaining fields)
-										    $remainingFields = array_diff_key($_FIELDSar, array_flip($SAVED_ORDER));
-
-										    // Merge the two arrays: ordered fields first, then remaining fields
-										    $_FIELDSar = array_merge($orderedFields, $remainingFields);
-										    */
-										}
-
-									foreach($_FIELDSar as $_slug => $field_val){
-
-										$_field_name = (is_array($field_val))? $field_val[1] : $field_val;
-
-										echo $this->_part_rearrange_field_html(array(
-											'unselectable_fields'=> $_unselectable_fields,
-											'selected_data'=> $SELECTED, 
-											'slug'=> $_slug, 
-											'name'=> $_field_name,
-											'_field_data'=> $field,	
-											'_saved_data'=> $data,	
-											'_secondary_data_array'=> $secondary_data_array									
-										));
-									}
-
-								
-								echo "</div>";
-								echo "</div>";
-
-							$rightside .= ob_get_clean();
-
-						break;
-					
-					// other
-						case 'yesno':						
-							$yesno_value = (!empty( $data[$field['id'] ]) )? 
-								$data[$field['id']]:'no';
-							
-							$after_statement = (isset($field['afterstatement']) )?$field['afterstatement']:'';
-
-							$__default = (!empty( $field['default'] ) && $data[$field['id'] ]!='yes' )? 
-								$field['default']
-								:$yesno_value;
-
-							$rightside.= "<p class='yesno_row'>".
-							EVO()->elements->yesno_btn(array('var'=>$__default,'attr'=>array('afterstatement'=>$after_statement) )).
-							"<input type='hidden' name='".$field['id']."' value='".(($__default=='yes')?'yes':'no')."'/><span class='field_name'>".__($field['name'],$textdomain)."{$legend_code}</span>";
-
-								// description text for this field
-								if(!empty( $field['desc'] )){
-									$rightside.= "<i style='opacity:0.6; padding-top:8px; display:block'>".$field['desc']."</i>";
-								}
-							$rightside .= '</p>';
-						break;
-
-						case 'yesnoALT':
-						   $__default = (!empty( $field['default'] ) )?
-						      $field['default']
-						      :'no';
-
-						   $yesno_value = (!empty( $data[$field['id'] ]) )?
-						      $data[$field['id']]:$__default;
-						   
-						   $after_statement = (isset($field['afterstatement']) )?$field['afterstatement']:'';
-
-						   $rightside.= "<p class='yesno_row'>".EVO()->elements->yesno_btn(array('var'=>$yesno_value,'attr'=>array('afterstatement'=>$after_statement) ))."<input type='hidden' name='".$field['id']."' value='".$yesno_value."'/><span class='field_name'>".__($field['name'],$textdomain)."{$legend_code}</span>";
-
-						      // description text for this field
-						      if(!empty( $field['desc'] )){
-						         $rightside.= "<i style='opacity:0.6; padding-top:8px; display:block'>".$field['desc']."</i>";
-						      }
-						   $rightside .= '</p>';
-						break;
-
-						case 'begin_afterstatement': 
-							
-							$yesno_val = (!empty($data[$field['id']]))? $data[$field['id']]:'no';
-							
-							$rightside.= "<div class='backender_yn_sec' id='".$field['id']."' style='display:".(($yesno_val=='yes')?'block':'none')."'><div class='evosettings_field_child'>";
-						break;
-						case 'end_afterstatement': 
-							$rightside.= "</div></div><em class='hr_line evosettings_end_field w1'></em>"; 
-							break;
-						
-						// hidden section open
-						case 'hiddensection_open':
-							
-							$__display = (!empty($field['display']) && $field['display']=='none')? 'style="display:none"':null;
-							$__diclass = (!empty($field['display']) && $field['display']=='none')? '':'open';
-							
-							$rightside.="<div class='ajdeSET_hidden_open {$__diclass}'><h4>{$field['name']}{$legend_code}</h4></div>
-							<div class='ajdeSET_hidden_body' {$__display}><div class='evo_in'>";
-							
-						break;					
-						case 'hiddensection_close':	$rightside.="</div></div>";	break;
-
-						case 'sub_section_open':
-							$rightside.="<div class='evo_settings_subsection'><h4 class='acus_subheader'>".__($field['name'],$textdomain)."</h4><div class='evo_in'>";
-						break;
-						case 'sub_section_close': $rightside.="</div></div>";
-							if( isset($field['em']) && $field['em'])	$rightside.= "<em class='hr_line'></em>'";
-						break;
-						case 'line': // @4.9
-							$rightside.= "<em class='hr_line'></em>";
-						break;
-						
-						// custom code
-						case 'customcode':						
-							$rightside .= (!empty($field['code'])? $field['code']:'');						
-						break;
-					}
-					if(!empty($field['type']) && !in_array($field['type'], $__no_hr_types) && !isset($field['afterstatement']) ){ 
-						$rightside.= "<em class='hr_line'></em>";
-					}
-					
-				}		
-				$rightside.= "</div>";//<!-- nfer-->
-			}
-			$count++;
-		}
-		
-		//built out the backender section
-		ob_start();
-		?>
-		<table id='ajde_customization'>
-			<tr><td class='backender_left' valign='top'>
-				<div id='acus_left'>
-					<ul><?php echo $leftside ?></ul>								
-				</div>
-				<div class="ajde-collapse-menu" id='collapse-button'>
-					<span class="collapse-button-icon"></span>
-					<span class="collapse-button-label" style='font-size:12px;'><?php _e('Collapse Menu','eventon');?></span>
-				</div>
-				</td><td class='evo_settings_right' width='100%'  valign='top'>
-					<div id='acus_right' class='ajde_backender_uix'>
-						<p id='acus_arrow' style='top:14px'></p>
-						<div class='customization_right_in'>
-							<div style='display:none;' id='ajde_color_guide'>Loading</div>
-							<div id='ajde_clr_picker' class="cp cp-default" style='display:none'></div>
-
-							
-							<?php echo $rightside.$extra_tabs;?>
-						</div>
-					</div>
-				</td>
-			</tr>
-		</table>	
-		<?php
-		echo ob_get_clean();
-		
-	}
-
-	private function get_legend(array $field): string
-    {
+
+	public function print_main_settings(array $customization_pg_array, $data= '' , string $extra_tabs = '', $disable_left = false): void
+    {   
+        $data = !empty($data) && is_array($data) ? $data : [];
+        $leftside = $rightside = '';
+        $is_first = true;
+
+        $rightside .= EVO()->elements->get_icon_html();
+
+
+        foreach ($customization_pg_array as $tab) {
+            // Left-side navigation
+            $level_class = $tab['level'] ?? '';
+            $is_focused = $is_first ? 'focused' : '';
+
+            $icon = $tab['icon'] ?? 'edit';
+            $icon_html = "<i class='fa fa-$icon'></i>";
+            $tab_icon = "<i class='fa fa-{$icon} evofz24 evomarr10'></i>";
+
+            // svg icon html
+            if( isset( $tab['svg_html'])){
+                $icon_html = $tab['svg_html'];
+                $tab_icon = "<span class='evodfx evomarr10'>{$tab['svg_html']}</span>";
+            }
+
+            $tab_name = __($tab['tab_name'], self::TEXTDOMAIN);
+            $leftside .= "<li class='evomarb5 evopad0i $level_class'>
+                <a class='evosetting_nav_a $is_focused' data-c_id='{$tab['id']}' data-d='{$tab['tab_name']}' title='{$tab['tab_name']}'>{$icon_html}{$tab_name}</a></li>";
+
+            if (($tab['tab_type'] ?? '') === 'empty') {
+                $is_first = false;
+                continue;
+            }
+
+            // Right-side content
+            $display = ($tab['display'] ?? '') === 'show' ? '' : 'display:none';
+            
+
+            $rightside .= "<div id='setting_{$tab['id']}' data-setting='{$tab['id']}' style='$display' class='evoset_section_content nfer'>
+                <h3 class='evodfx evofxdrr evofxaic'>$tab_icon" . __($tab['name'], self::TEXTDOMAIN) . "</h3>";
+
+            if (!empty($tab['description'])) {
+                $rightside .= "<p class='tab_description'>{$tab['description']}</p>";
+            }
+
+            $rightside .= "<em class='hr_line'></em>";
+
+            $rightside .= $this->render_field_headers( $tab, $data);
+
+            // Field headers
+            if( isset($tab['field_headers']) ) $rightside .= "<div class='evoset_subsection_body'>";
+
+            foreach ($tab['fields'] as $field) {
+                if (empty($field['type'])) continue;
+
+                $rightside .= $this->render_field($field, $data);
+            }
+
+            if( isset($tab['field_headers']) ) $rightside .= "</div>";
+
+            $rightside .= "</div>";
+            $is_first = false;
+        }
+
+        // if disable left side
+
+
+        $this->render_table($leftside, $rightside . $extra_tabs, $disable_left );
+    }
+
+    private function render_field_headers($tab, $data){
+        if( !isset($tab['field_headers'])) return;
+
+        ob_start();
+        echo "<div class='evoset_subsection_header evodfx evofxdrr evofxaic evogap5 evomarb10'>";
+        $index = 1;
+        foreach( $tab['field_headers'] as $header_slug => $header_data){
+            echo "<a class='evodfx evofxdrr evofxaic evoset_ssh_tab evotdn evopad10i ". ($index == 1 ? 'evobgc1 evoHcw evoclwi':'evoHbgcsecond evobgclg6') ." evocl1 evobr8i evoNobxsh evoset_trig_field_section' href='#' data-val='{$header_slug}'>". ( $header_data[1]?? '') . $header_data[0] . "</a>";
+            $index ++;
+        }
+        echo "</div>";
+
+        return ob_get_clean();
+
+    }
+
+    private function render_field(array $field, array $data): string{
+        $type = $field['type'];
+        $id = $field['id'] ?? '';
+        $value = $data[$id] ?? ($field['default'] ?? '');
+        $name = $field['name'] ?? '';
+        $legend = $this->get_legend($field);
+
+        // Early return for HR-skipped types
+        $skip_hr = in_array($type, self::NO_HR_TYPES, true) || !empty($field['afterstatement']);
+
+        switch ($type) {
+            case 'notice':
+                return EVO()->elements->get_element([
+                    'type' => 'notice',
+                    'name' => $name . $legend,
+                    'row_class' => 'ajdes_notice'
+                ]) . ($skip_hr ? '' : "<em class='hr_line'></em>");
+
+
+            case 'image':
+                return $this->render_image_field($field, $data) . "<em class='hr_line'></em>";
+
+            case 'icon_selection':
+                return $this->render_icon_selection($field, $data) . "<em class='hr_line'></em>";
+
+            case 'icon':
+                return $this->render_icon_field($field, $data) . "<em class='hr_line'></em>";
+
+            case 'subheader':
+                return "<h4 class='acus_subheader'>$name</h4>" . ($skip_hr ? '' : "<em class='hr_line'></em>");
+
+            case 'note':
+                return "<p class='ajde_note'><span class='evodb evoop7'>$name</span></p>" . ($skip_hr ? '' : "<em class='hr_line'></em>");
+
+            case 'hr':
+            case 'line':
+                return "<em class='hr_line'></em>";
+
+            case 'checkbox':
+                $checked = ($data[$id] ?? '') === 'yes' ? 'checked' : '';
+                return "<p><input type='checkbox' name='$id' value='yes' $checked/> $name</p><em class='hr_line'></em>";
+
+            case 'text':
+            case 'password':
+               
+                $val = htmlspecialchars($data[$id] ?? '', ENT_QUOTES);
+                
+                return EVO()->elements->get_element([
+                    'type' => 'text',
+                    'id' => $id,
+                    'name' => $name . $legend,
+                    'value' => $val,
+                    'default' => $field['default'] ?? '',
+                    'tooltip' => $field['tooltip'] ?? '',
+                    'tooltip_position' => 'L',
+                    'hideable'=> ( !empty($field['hideable']) && !empty($data[$id]) ),
+                    'placeholder'=> ( $field['default'] ?? '' ),
+                    'row_class'=> $field['row_class'] ?? '',
+                    'nesting_start'=> $field['nesting_start'] ?? '',
+                    'nesting_end'=> $field['nesting_end'] ?? '',
+                ]) . ($skip_hr ? '' : "<em class='hr_line'></em>");
+
+                return "<p>$name$legend$hideable_btn</p>
+                        <p class='field_container'><span class='nfe_f_width'>
+                        <input type='$input_type' name='$id' value='$val' placeholder='$placeholder'/>
+                        </span></p><em class='hr_line'></em>";
+
+            case 'textarea':
+            case 'wysiwyg':
+                return EVO()->elements->get_element([
+                    'type' => $type,
+                    'id' => $id,
+                    'name' => $name,
+                    'value' => stripslashes($data[$id] ?? ''),
+                    'default' => $field['default'] ?? '',
+                    'tooltip' => $field['tooltip'] ?? '',
+                    'tooltip_position' => 'L'
+                ]) . ($skip_hr ? '' : "<em class='hr_line'></em>");
+            
+
+            case 'font_size':
+            case 'opacity_value':
+            case 'font_style':
+            case 'border_radius':
+                return $this->render_select($field, $data, $this->get_select_options($type)) . "<em class='hr_line'></em>";
+
+            case 'color':
+                return $this->render_color_field($field, $data) . "<em class='hr_line'></em>";
+
+            case 'fontation':
+            case 'multicolor':
+                return $this->render_multi_variation($field, $data) . "<em class='hr_line'></em>";
+
+            case 'radio':
+                return $this->render_radio($field, $data) . "<em class='hr_line'></em>";
+
+            case 'dropdown':
+                return $this->render_dropdown($field, $data, $legend) . "<em class='hr_line'></em>";
+
+            case 'checkboxes':
+                return EVO()->elements->get_element([
+                    'type' => 'checkbox',
+                    'id' => $id,
+                    'name' => $name,
+                    'options' => $field['options'],
+                    'value' => $data[$id] ? $data[$id]:  [],
+                    'tooltip' => $field['tooltip'] ?? ''
+                ]) . "<em class='hr_line'></em>";
+
+            case 'yesno':
+            case 'yesnoALT':
+                $default = $field['default'] ?? 'no';
+                $current = $data[$id] ?? $default;
+                $after = $field['afterstatement'] ?? '';
+                $desc = $field['desc'] ?? '';
+                $btn = EVO()->elements->yesno_btn(['var' => $current, 'attr' => ['afterstatement' => $after]]);
+                $desc_html = $desc ? "<i class='evopadl10 evoop7 evofsn' style=''>$desc</i>" : '';
+                return "<p class='yesno_row evofxaic' style='margin:5px 0;'>$btn
+                        <input type='hidden' name='$id' value='" . ($current === 'yes' ? 'yes' : 'no') . "'/>
+                        <span class='evodfx evofxdrc evow100p evoposr'>
+                            <span class='field_name evow100p evoposr'>$name$legend</span>$desc_html
+                        </span>
+                        </p>" . ( empty($after) ? "<em class='hr_line'></em>":'');
+
+            case 'begin_afterstatement':
+                $show = ($data[$id] ?? 'no') === 'yes' ? 'block' : 'none';
+                return "<div class='backender_yn_sec' id='$id' style='display:$show'><div class='evosettings_field_child'>";
+
+            case 'end_afterstatement':
+                return "</div></div><em class='hr_line evosettings_end_field w1'></em>";
+
+            case 'hiddensection_open':
+                $display = ($field['display'] ?? '') === 'none' ? 'style="display:none"' : '';
+                $open_class = ($field['display'] ?? '') === 'none' ? '' : 'open';
+                return "<div class='ajdeSET_hidden_open $open_class'><h4>{$field['name']}$legend</h4></div>
+                        <div class='ajdeSET_hidden_body' $display><div class='evo_in'>";
+
+            case 'hiddensection_close':
+                return "</div></div>";
+
+            case 'sub_section_open':
+                $icon = $field['icon_class'] ?? '';
+                $icon_html = $icon ? "<i class='fa $icon evomarr10'></i>" : '';
+                return "<div class='evo_settings_subsection' ". ( isset($field['id']) ? 'data-id="'. esc_attr($field['id']) .'"': '' ) .">
+                        <h4 class='acus_subheader'>$icon_html" . __($field['name'], self::TEXTDOMAIN) . "</h4>
+                        <div class='evo_in'>";
+
+            case 'sub_section_close':
+                $hr = !empty($field['em']) ? "<em class='hr_line'></em>" : '';
+                return "</div></div>$hr";
+
+
+            case 'customcode':
+                return $field['code'] ?? '';
+
+            case 'rearrange':
+                return $this->render_rearrange($field, $data);
+
+            default:
+                $field['value'] = $value;
+                $newver = $this->get_newversion_notice( $field );
+                if( !empty( $newver )) $field['name'] = ( $field['name'] ?? '') . $newver;
+                return EVO()->elements->get_element($field) . ($skip_hr ? '' : "<em class='hr_line'></em>");
+        }
+    }
+
+    private function get_legend(array $field): string    {
         $tooltip = $field['legend'] ?? $field['tooltip'] ?? '';
         $html = $tooltip ? EVO()->elements->tooltips($tooltip, 'L', false) : '';
 
         if (!empty($field['beta'])) {
-            $html .= "<span class='evonewtag beta evotooltipfree L' data-d='" . __('This feature is still in beta stage','eventon') . "'>" . __('Beta','eventon') . "</span>";
+            $html .= "<span class='evonewtag beta evotooltipfree L evoposai evobr5 evopad5 evoclw evofz12i evor0 evolh1' data-d='" . __('This feature is still in beta stage','eventon') . "' style='    background-color: #a70ac5;'>" . __('Beta','eventon') . "</span>";
         }
 
-        if (!empty($field['ver'])) {
-            $ver = $field['ver'] === ($field['compare_ver'] ?? EVO()->version) ? $field['ver'] : EVO()->version;
-            if ($field['ver'] === $ver) {
-                $html .= "<span class='new evonewtag evotooltipfree L' data-d='" . __('New in version', 'eventon') . " $ver'>new</span>";
-            }
-        }
+        $html .= $this->get_newversion_notice( $field );
 
         return $html;
     }
 
+    private function get_newversion_notice( $field){
+        $html = '';
+        if (!empty($field['ver'])) {
+            $ver = $field['ver'] === ($field['compare_ver'] ?? EVO()->version) ? $field['ver'] : EVO()->version;
+            if ($field['ver'] === $ver) {
+                $html .= "<span class='new evonewtag evotooltipfree L evoposai evobr5 evopad5 evoclw evofz12i evobgclp evor0 evolh1' data-d='" . __('New in version', 'eventon') . " $ver'>new</span>";
+            }
+        }
+        return $html;
+    }
+
+    private function get_select_options(string $type): array    {
+        return match ($type) {
+            'font_size' => self::FONT_SIZES,
+            'opacity_value' => self::OPACITY_VALUES,
+            'font_style' => self::FONT_STYLES,
+            'border_radius' => ['0px','2px','3px','4px','5px','6px','8px','10px'],
+            default => []
+        };
+    }
+
+    private function render_select(array $field, array $data, array $options): string    {
+        $id = $field['id'];
+        $value = $data[$id] ?? '';
+        $name = __($field['name'], self::TEXTDOMAIN);
+        $legend = $this->get_legend($field);
+
+        $opts = '';
+        foreach ($options as $opt) {
+            $selected = $value === $opt ? 'selected' : '';
+            $opts .= "<option value='$opt' $selected>$opt</option>";
+        }
+
+        return "<p>$name <select name='$id'>$opts</select>$legend</p>";
+    }
+
+    private function render_color_field(array $field, array $data): string    {
+        $id = $field['id'];
+        $hex = $data[$id] ?? $field['default'];
+        $rgb_id = $field['rgbid'] ?? '';
+        $rgb = $rgb_id && !empty($data[$rgb_id]) ? $data[$rgb_id] : '';
+        $name = __($field['name'], self::TEXTDOMAIN);
+        $rgb_class = $rgb_id ? ' rgb' : '';
+
+        $rgb_input = $rgb_id ? "<input name='$rgb_id' class='rgb' type='hidden' value='$rgb'/>" : '';
+
+        return "<p class='acus_line color evodfx evofxdrr evofxaic evogap10'>
+            <em class='evo_color_selector evopad0i'>
+            <span class='colorselector$rgb_class evotooltipfree evo_set_color evoselectedColor' style='background-color:#$hex' hex='$hex' title='$hex'>
+                <input class='evo_color_hex' type='hidden' name='$id' value='$hex' default='{$field['default']}'>
+            </span>
+
+            <input name='$id' class='backender_colorpicker evocolorp_val' type='hidden' value='$hex' />
+            $rgb_input</em>
+            $name
+        </p>";
+    }
+
+    private function render_multi_variation(array $field, array $data): string    {
+        $name = $field['name'] ?? '';
+        $html = "<div class='row_" . ($field['type'] === 'fontation' ? 'fontation' : 'multicolor evogap5') . " evodfx evofxdrr evofxaic'>";
+        $html .= $field['type'] === 'fontation' ? "<p class='fieldname'>" . __($field['name'], self::TEXTDOMAIN) . "</p>" : '';
+
+
+        //if( $name == "Multiple colors") EVO_Debug($field['variations']);
+        foreach ($field['variations'] as $v) {
+            if( $field['type'] === 'multicolor') $v['type'] = 'color';
+        	// Skip if variation is invalid
+	        if (!is_array($v) || empty($v['id']) || empty($v['type'])) {
+	            continue;
+	        }
+
+            $vid = $v['id'];
+            $vhex = $data[$vid] ?? $v['default'];
+            $vname = !empty( $v['name'] ) ? __( $v['name'] , self::TEXTDOMAIN) : '';
+
+            switch ($v['type']) {
+                case 'color':
+                    $title = $v['name'] ?? $vhex;
+                    $has_title = !empty($v['name']);
+                    $html .= "<p class='acus_line color evomar0i'>
+                        <em class='evo_color_selector'>
+                        <span id='$vid' class='colorselector evotooltipfree evo_set_color evoselectedColor " . ($has_title ? 'hastitle' : '') . "' style='background-color:#$vhex' hex='$vhex' title='$title'>
+                            <input class='evo_color_hex' type='hidden' name='$vid' value='$vhex' default='{$v['default']}'>
+                        </span>
+                        <input name='$vid' class='backender_colorpicker evocolorp_val' type='hidden' value='$vhex' default='{$v['default']}'/></em>
+                    </p>";
+                    break;
+                case 'font_style':
+                case 'font_size':
+                case 'opacity_value':
+                    $opts = $this->get_select_options($v['type']);
+                    $val = $data[$vid] ?? $v['default'];
+                    $select = "<select class='' name='$vid' style='    border-radius: 8px;'>";
+                    foreach ($opts as $opt) {
+                        $select .= "<option value='$opt'" . ($val === $opt ? ' selected' : '') . ">$opt</option>";
+                    }
+                    $select .= "</select>";
+                    $html .= "<p style='margin:0'>$select</p>";
+                    break;
+            }
+        }
+
+        $html .= $field['type'] === 'fontation' ? '<div class="clear"></div>' : '<p class="multicolor_alt"></p>';
+        $html .= "</div>";
+        return $html;
+    }
+
+    private function render_radio(array $field, array $data): string
+    {
+        $id = $field['id'];
+        $value = $data[$id] ?? '';
+        $name = __($field['name'], self::TEXTDOMAIN);
+        $legend = $this->get_legend($field);
+        $html = "<p class='acus_line acus_radio'>$name<br/>";
+
+        foreach ($field['options'] as $opt => $label) {
+            $opt_id = "{$id}_" . str_replace(' ', '_', $label);
+            $checked = ($value === $opt || (empty($value) && $opt === array_key_first($field['options']))) ? 'checked' : '';
+            $html .= "<em><input id='$opt_id' type='radio' name='$id' value='$opt' $checked/>
+                      <label class='ajdebe_radio_btn' for='$opt_id'><span class='fa'></span>" . __($label, self::TEXTDOMAIN) . "</label></em>";
+        }
+
+        return $html . "$legend</p>";
+    }
+
+    private function render_dropdown(array $field, array $data ): string
+    {
+        $id = $field['id'];
+        $value = $data[$id] ?? ($field['default'] ?? '');
+        $name = __($field['name'], self::TEXTDOMAIN);
+        $legend = $this->get_legend($field);
+        $desc = $field['desc'] ?? '';
+        $desc_html = $desc ? "<br/><i style='opacity:0.6'>$desc</i>" : '';
+
+        return EVO()->elements->get_element([
+            'type' => 'select',
+            'id' => $id,
+            'name' => $name ,
+            'options' => $field['options'],
+            'value' => $data[$id] ?? ($field['default'] ?? ''),
+            'tooltip' => ( $field['tooltip'] ?? '' ),
+            'legend'=> ( $field['desc'] ?? '' ),
+            'field_after_content'=> $legend,
+            'nesting_start'=> $field['nesting_start'] ?? '',
+            'nesting_end'=> $field['nesting_end'] ?? '',
+        ]); 
+
+        /*
+        $opts = '';
+        foreach ($field['options'] as $opt => $label) {
+            $selected = $value === $opt ? 'selected' : '';
+            $opts .= "<option value='$opt' $selected>$label</option>";
+        }
+
+        return "<p class='acus_line $id'>$name <select class='ajdebe_dropdown' name='$id'>$opts</select>$desc_html$legend</p>";
+        */
+    }
+
+    private function render_image_field(array $field, array $data): string
+    {
+        $id = $field['id'];
+        $meta = $data[$id] ?? false;
+        $size = $field['preview_img_size'] ?? 'medium';
+        $name = __($field['name'], self::TEXTDOMAIN);
+        $legend = $this->get_legend($field);
+
+        $image = $meta ? ( wp_get_attachment_image_src( $meta, $size )[0] ?? '' ) : '';
+        $display = $image ? 'block' : 'none';
+        $button_display = $image ? 'none' : 'block';
+
+        return "<div id='pa_$id'>
+            <p>$name$legend</p>
+            <p class='ajde_image_selector'>
+                <span class='ajt_image_holder' style='display:$display'><b class='ajde_remove_image'>X</b><img src='$image'/></span>
+                <input type='hidden' class='ajt_image_id' name='$id' value='$meta'/>
+                <input type='button' class='ajt_choose_image button' style='display:$button_display' value='" . __('Choose an Image','ajde') . "'/>
+            </p>
+        </div>";
+    }
+
+    private function render_icon_field(array $field, array $data): string
+    {
+        $id = $field['id'];
+        $value = $data[$id] ?? $field['default'];
+        $name = __($field['name'], self::TEXTDOMAIN);
+        $row_class = $field['row_class'] ?? '';
+
+        return "<div class='evo_elm_row row_faicons evodfx evofxdrr evofxaic {$row_class}'>
+            <p class='fieldnameX evo_field_label'>$name</p>" .
+            EVO()->elements->get_element([
+                'type' => 'icon_select',
+                'id' => $id,
+                'value' => $value,
+                'close' => false,
+                'field_class'=> $field['field_class'] ?? '',
+                'nesting_start'=> $field['nesting_start'] ?? '',
+                'nesting_end'=> $field['nesting_end'] ?? '',
+            ]) . "<div class='clear'></div></div>";
+    }
+
+    private function render_icon_selection(array $field, array $data): string
+    {
+        $html = "<div class='row_faicons_collection evodfx evogap15 evofx_ww'>";
+        foreach ($field['icons'] as $icon) {
+            $value = $data[$icon['id']] ?? $icon['default'];
+            $html .= "<div class='evo_settings_icon_box evodfx evobr15 evofx_dr_c evopad20 evocurp evo_transit_all'>
+                " . EVO()->elements->get_element([
+                    'type' => 'icon_select',
+                    'id' => $icon['id'],
+                    'value' => $value,
+                    'close' => false
+                ]) . "<p class='fieldname'>" . __($icon['name'], self::TEXTDOMAIN) . "</p>
+            </div>";
+        }
+        return $html . "</div>";
+    }
+
+    private function render_rearrange(array $field, array $data): string	{
+	    // Extract required fields
+	    $order_var      = $field['order_var'] ?? '';
+	    $selected_var   = $field['selected_var'] ?? '';
+	    $fields_array   = $field['fields_array'] ?? [];
+	    $title          = $field['title'] ?? '';
+	    $notes          = $field['notes'] ?? '';
+
+	    if (empty($order_var) || empty($selected_var) || empty($fields_array)) {
+	        return '';
+	    }
+
+	    // === Saved Order ===
+	    $saved_order = [];
+	    if (!empty($data[$order_var])) {
+	        $raw = explode(',', $data[$order_var]);
+	        $unique = [];
+	        foreach ($raw as $slug) {
+	            if ($slug && !in_array($slug, $unique, true)) {
+	                $unique[] = $slug;
+	            }
+	        }
+	        $saved_order = array_filter($unique);
+	    }
+
+	    // Re-order fields_array according to saved order
+	    $ordered = [];
+	    $remaining = [];
+
+	    foreach ($fields_array as $slug => $name) {
+	        if (in_array($slug, $saved_order, true)) {
+	            $ordered[$slug] = $name;
+	        } else {
+	            $remaining[$slug] = $name;
+	        }
+	    }
+
+	    // Preserve saved order, append unsaved
+	    $final_fields = array_replace(array_flip($saved_order), $ordered, $remaining);
+
+	    // === Selected Items ===
+	    $selected = [];
+	    if (!empty($data[$selected_var])) {
+	        $val = $data[$selected_var];
+	        $selected = is_array($val) ? $val : array_filter(explode(',', $val));
+	    }
+
+	    // === Unselectable Fields ===
+	    $unselectable = [];
+	    if (!empty($field['unselectable_fields']) && is_array($field['unselectable_fields'])) {
+	        $unselectable = $field['unselectable_fields'];
+	        $selected = array_unique(array_merge($selected, $unselectable));
+	    }
+
+	    $selected_vals = implode(',', $selected);
+
+	    // === Secondary Toggle (optional) ===
+	    $secondary_key = $field['seondary_toggle_data']['key'] ?? '';
+	    $secondary_label = $field['seondary_toggle_data']['label'] ?? '';
+	    $secondary_fields = $field['seondary_toggle_data']['fields'] ?? [];
+
+	    $secondary_data = [];
+	    $secondary_string = '';
+
+	    if ($secondary_key && !empty($data[$secondary_key]) && is_array($data[$secondary_key])) {
+	        $secondary_data = $data[$secondary_key];
+	        $secondary_string = implode(',', array_filter($secondary_data));
+	    }
+
+	    // === Build HTML ===
+	    ob_start();
+	    ?>
+	    <div class="evosetting_rearrange_box">
+	        <h4 class="acus_subheader evodfx evofxdrr evofxjcsb evofxaic">
+                <?= esc_html($title) ?>
+                <div class=''>
+                    <button class="evonobtn evobgt evopad0i evosetting_rearrange_tog_trig">
+                        <i class="fa fa-toggle-off evotooltipfree L evofz24i evopad10 evobr10 evoHbgclg20 evotrans" title="Toggle all fields"></i>
+                    </button>
+                </div>
+            </h4>
+	        <?php if ($notes): ?>
+	            <p><i><?= esc_html($notes) ?></i></p>
+	        <?php endif; ?>
+
+	        <input class="ajderearrange_order" name="<?= esc_attr($order_var) ?>" value="<?= esc_attr(implode(',', $saved_order)) ?>" type="hidden"/>
+	        <input class="ajderearrange_selected" name="<?= esc_attr($selected_var) ?>" value="<?= esc_attr($selected_vals) ?>" type="hidden"/>
+
+	        <?php if ($secondary_key): ?>
+	            <input class="ajderearrange_secondary" name="<?= esc_attr($secondary_key) ?>" value="<?= esc_attr($secondary_string) ?>" type="hidden"/>
+	        <?php endif; ?>
+
+	        <div id="ajdeEVC_arrange_box" class="evosetting_arrange_box ajderearrange_box <?= esc_attr($field['id']) ?>">
+	            <?php
+	            foreach ($final_fields as $slug => $name):
+	                if (is_array($name)) {
+	                    $name = $name[1] ?? $name[0] ?? $slug;
+	                }
+
+	                $args = [
+	                    'unselectable_fields' => $unselectable,
+	                    'selected_data'       => $selected,
+	                    'slug'                => $slug,
+	                    'name'                => $name,
+	                    '_field_data'         => $field,
+	                    '_saved_data'         => $data,
+	                    '_secondary_data_array' => $secondary_data
+	                ];
+	                echo $this->_part_rearrange_field_html($args);
+	            endforeach;
+	            ?>
+	        </div>
+	    </div>
+	    <?php
+	    return ob_get_clean();
+	}
+
+    private function render_table(string $leftside, string $rightside, $disable_left = false ): void    {
+        ?>
+        <div id='evo_settings' class='evodfx evofxdrr evow100p evoborderb'>               
+            <?php 
+             if( !$disable_left ){      
+                echo "<div class='evoset_left evobgclg3 evoborderr' style=''>";          
+                echo "<div id='acus_left' class='evow100p'><ul class='evomar0 evopad0'>" . $leftside . "</ul></div>";
+                echo "</div>";
+            };
+            ?>       
+            
+            <div class='evoset_right evobgcw evow100p' style="">
+                <div class='evopad20'>
+                    <div style="display:none;" id="ajde_color_guide">Loading</div>
+                    <div id="ajde_clr_picker" class="cp cp-default" style="display:none"></div>
+                    <?php echo $rightside;?>
+                </div>
+            </div>
+        </div>
+
+        <?php
+    }
+
+
+    // Settings Email Body Editor AJAX response content for editor @5.1.2
+    public function get_email_body_editor_form_content($setting_id, $data = [] ){
+
+        $D = wp_parse_args( 
+            apply_filters('evo_settings_email_editor_content_data', [], $setting_id),
+            $data,
+            [
+                'tags'=> [],
+                'under_content'=> '',
+                'tab_id'=> '',
+                'default'=> '',
+            ]
+        );
+
+        //EVO_Debug($D);
+
+        $editor_id = 'evo_editor_' . $setting_id;
+        $settings_tab = $D['tab_id'] ?? 'evcal_1';
+
+        // Get value from settings
+        $field_value = EVO()->cal->get_prop( $setting_id, $settings_tab );
+        if( !$field_value ) $field_value = $D['default'] ?? '';
+
+        
+        ob_start();
+
+        // text editor with supporting email content tags
+        echo "<div class='evo_email_editor_container evopad20' id='{$editor_id}_container'>
+            <form class='evosp_form'>";
+
+            wp_nonce_field( 'evo_save_email_body_editor', 'evo_noncename' );
+            echo  EVO()->elements->get_hidden_inputs([
+                'action'=> 'eventon_settings_email_content_save',
+                'settings_tab'=> $D['tab_id'] ?? 'evcal_1',
+                'setting_id'=> $setting_id,
+            ]);
+
+            echo "<textarea name='evo_email_body_content' class='evo_text_editor' id='{$editor_id}'>{$field_value}</textarea>";            
+
+            echo "<div class='evo_supporting_tags'>";
+
+            echo "<p class=''>". __('Supported email template tags that can be used in email message body.') . "</p>";
+
+            foreach ($D['tags'] as $tag) {
+                // We use data-tag-value to store the text for the JS to pick up
+                echo "<button type='button' class='evonobtn evo_btn evo_email_tag' data-tag-value='{$tag}'>{$tag}</button>";
+            }
+
+            // under content
+            if( !empty($D['under_content'])){
+                echo "<p class=''>" . wp_kses_post( $D['under_content'] ) . "</p>";
+            }
+
+            echo "</div>
+            <style type='text/css'>
+                .evo_inserted_tag{
+                    background-color: var(--evo_color_prime);
+                    color: #fff;
+                    border-radius: 4px;
+                    padding: 1px 5px 2px;
+                }
+                .evo_email_tag{
+                        border-radius: 8px;
+                    padding: 5px 10px;
+                    background-color: var(--evo_color_prime);
+                }
+            </style>
+            </form>
+        </div>";
+
+        $main_content = ob_get_clean();
+
+
+        // footer btn
+        $sp_content_foot = EVO()->elements->get_settings_footer_btns([
+            'save_changes'=> array(
+                'label'=> __('Save Changes','eventon'),
+                'class'=> 'evo_btn evosp_trigger_save',
+                'data'=> array(
+                    'spdata'=> [],
+                    'adata'=> [
+                        'loader_btn_el'=> true,
+                        'loader_btn_el_done'=> true,
+                        'show_snackbar'=> true,
+                        'trig_success'=> [ ['evosp_trig_close', ['delay'=> 2000] ] ]
+                    ],
+                    'uid'=>'evo_save_highlight_edit_settings',
+                ),
+            ),
+        ]);
+
+        return [
+            'content'=> $main_content,
+            'footer_btn'=> $sp_content_foot
+        ];
+    }
 
 	// supportive functions
-	private function _part_rearrange_field_html($args){
-		extract( array_merge(array(
-			'unselectable_fields'=> array(),
-			'selected_data'=> array(), 
-			'slug'=> '', 
-			'name'=> '', 
-			'_field_data'=> array(),
-			'_secondary_data_array'=> array(),
-			/*
-			'right_content'=> '',
-			'right_content_fields'=> '',
-			'right_content_2'=> '',
-			'right_content_2_fields'=> '',
-			*/
-		), $args));
+	private function _part_rearrange_field_html(array $args): string{
+	    $defaults = [
+	        'unselectable_fields' => [],
+	        'selected_data'       => [],
+	        'slug'                => '',
+	        'name'                => '',
+	        '_field_data'         => [],
+	        '_saved_data'         => [],
+	        '_secondary_data_array' => []
+	    ];
+	    $args = array_merge($defaults, $args);
 
-		if( empty($name)) return null;
+	    if (empty($args['slug']) || empty($args['name'])) {
+	        return '';
+	    }
 
-		// check if this field is unselectable
-		$_is_unselectable = $unselectable_fields && in_array($slug, $unselectable_fields) ? true : false;
+	    $slug = $args['slug'];
+	    $name = $args['name'];
 
-		// visible value
-		$_visibility_val = ( !empty($selected_data) && in_array($slug, $selected_data)? 'circle-check on':'circle off');
+	    $is_unselectable = in_array($slug, $args['unselectable_fields'], true);
+	    $is_selected = in_array($slug, $args['selected_data'], true);
+	    $visibility_icon = $is_selected ? 'circle-check on' : 'circle off';
 
-		// check if this field has right content
-		$_right_content = '';
-		if( isset( $_field_data['right_content'] ) ){
-			if( !empty($_field_data['right_content_fields']) && is_array($_field_data['right_content_fields']) && in_array( $slug, $_field_data['right_content_fields']) ){
-				$_right_content =  $_field_data['right_content'];
-			}
-		}
+	    $right_content = '';
+	    $right_content_2 = '';
 
-		// secondary toggle data
-		$_right_content_2 = '';
-		if( isset( $_field_data[ 'seondary_toggle_data']) ){
-			$secondary_toggle_fields = isset($_field_data[ 'seondary_toggle_data']['fields'] ) ? $_field_data[ 'seondary_toggle_data']['fields'] : false;
-			if( $secondary_toggle_fields && in_array( $slug, $secondary_toggle_fields) ){
+	    // Primary right content
+	    if (!empty($args['_field_data']['right_content']) &&
+	        !empty($args['_field_data']['right_content_fields']) &&
+	        in_array($slug, $args['_field_data']['right_content_fields'], true)) {
+	        $right_content = $args['_field_data']['right_content'];
+	    }
 
-				// if this toggle value is selected or not
-				$_icon_class = ( in_array($slug, $_secondary_data_array)) ? 'fa-toggle-on on': 'fa-toggle-off off';
+	    // Secondary toggle
+	    if (!empty($args['_field_data']['seondary_toggle_data']['fields']) &&
+	        in_array($slug, $args['_field_data']['seondary_toggle_data']['fields'], true)) {
 
-				$_right_content_2 = "<i class='evosetting_tog_trig secondary fa {$_icon_class} evofz24 evomarr5 evocurp evohoop7'></i> ". $_field_data[ 'seondary_toggle_data']['label'];
-			}
-		}
+	        $is_toggled = in_array($slug, $args['_secondary_data_array'], true);
+	        $toggle_class = $is_toggled ? 'fa-toggle-on on' : 'fa-toggle-off off';
+	        $label = $args['_field_data']['seondary_toggle_data']['label'] ?? '';
 
-		return "<div data-val='".$slug."' class='evo_data_item evomarb5 evodfx evofx_dr_r evofx_jc_sb evobr20 evoposr ". ($_is_unselectable? 'unsel':'') ."'>".
-		"<span class='evosetting_left evodfx evofx_ai_c evogap10'>" .
-			"<i class='evosetting_visibility evosetting_tog_trig evofz24 evocurp evo_transit_all evo_trans_sc1_1 fa fa-". $_visibility_val ."'></i>".
-			$name .
-		"</span>" .
-		"<span class='evosetting_right evomarr30 evodfx evofx_ai_c'>" .
-			$_right_content .
-			$_right_content_2 .
-		"</span>" . 			
-		"</div>";
+	        $right_content_2 = "<i class='evosetting_tog_trig secondary fa $toggle_class evofz24 evomarr5 evocurp evohoop7'></i> $label";
+	    }
+
+	    return "<div data-val='" . esc_attr($slug) . "' class='evo_data_item evomarb5 evodfx evofx_dr_r evofx_jc_sb evobr20 evoposr " . ($is_unselectable ? 'unsel' : '') . "'>
+	        <span class='evosetting_left evodfx evofx_ai_c evogap10'>
+	            <i class='evosetting_visibility evosetting_tog_trig evofz24 evocurp evo_transit_all evo_trans_sc1_1 fa fa-$visibility_icon'></i>
+	            " . esc_html($name) . "
+	        </span>
+	        <span class='evosetting_right evomarr30 evodfx evofx_ai_c'>
+	            $right_content
+	            $right_content_2
+	        </span>
+	    </div>";
 	}
 
 } 

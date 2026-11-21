@@ -334,23 +334,9 @@ class EVO_Cal_Event_Structure extends EVO_Cal_Event_Structure_Top{
 								$_event_time = $EVENT->get_formatted_smart_time();							
 								
 								ob_start();
-							?>
+								include('views/html-eventcard-paypal.php');
+								return ob_get_clean();
 							
-
-							<div class='evo_metarow_paypal evorow evcal_evdata_row evo_paypal'>
-								<span class='evcal_evdata_icons'><i class='fa <?php echo esc_html( get_eventON_icon('evcal__fai_007', 'fa-ticket',$evOPT ) );?>'></i></span>
-								<div class='evcal_evdata_cell'>
-									<p style='padding-bottom:5px;'><?php echo esc_html( $text );?></p>
-									<form target="_blank" name="_xclick" action="https://www.paypal.com/us/cgi-bin/webscr" method="post">
-										<input type="hidden" name="cmd" value="_xclick">
-										<input type="hidden" name="business" value="<?php echo esc_html( $email );?>">
-										<input type="hidden" name="currency_code" value="<?php echo esc_html( $currency );?>">
-										<input type="hidden" name="item_name" value="<?php echo esc_html( $EVENT->post_title.' '.$_event_time );?>">
-										<input type="hidden" name="amount" value="<?php echo esc_html( $EVENT->get_prop('evcal_paypal_item_price') );?>">
-										<input type='submit' class='evcal_btn' value='<?php echo esc_html( evo_lang_get('evcal_evcard_btn1','Buy Now') );?>'/>
-									</form>										
-								</div></div>							
-							<?php $OT.= ob_get_clean();
 							endif;
 
 						break;
@@ -425,9 +411,9 @@ class EVO_Cal_Event_Structure extends EVO_Cal_Event_Structure_Top{
 		// Event details				
 			$__schema_desc = !empty($event_excerpt_txt)? $event_excerpt_txt : (isset($EVENT->post_title)? '"'.$EVENT->post_title.'"':'');
 			if(!empty($event_details)) $__schema_desc = $event_details;
-			$__schema_desc = str_replace("'","'", $__schema_desc);
-			$__schema_desc = str_replace('"',"", $__schema_desc);
-			$__schema_desc = preg_replace( "/\r|\n/", " ", $__schema_desc );
+			$__schema_desc = wp_strip_all_tags($__schema_desc);
+			$__schema_desc = preg_replace('/\s+/', ' ', $__schema_desc);
+			$__schema_desc = trim($__schema_desc);
 
 		// attendence mode
 			$AM = ucfirst( $EVENT->get_attendance_mode() );
@@ -435,16 +421,12 @@ class EVO_Cal_Event_Structure extends EVO_Cal_Event_Structure_Top{
 		
 		if(!empty($schema) && $schema){	
 			// for each schema custom values
-			foreach(apply_filters('evo_event_schema',array(
+			$_schema_data_array = array(
 				'url'=>array(
 					'type'=>'a',
 					'attr'=>'href',
 					'attrcontent'=> $EVENT->get_permalink()
-				),					
-				'image'=>array(
-					'type'=>'meta',
-					'content'=> (!empty($img_src) &&!empty($img_src)? $img_src:'')
-				),					
+				),				
 				'startDate'=>array(
 					'type'=>'meta',
 					'content'=> $_schema_starttime
@@ -456,8 +438,19 @@ class EVO_Cal_Event_Structure extends EVO_Cal_Event_Structure_Top{
 				'eventStatus'=>array(
 					'type'=>'meta',
 					'content'=>  $_ES
-				),
-			),$EVENT, $EVENT->ID) as $key=>$value){
+				)
+			);
+
+			// Image
+			if( !empty( $img_src )){
+				$_schema_data_array['image'] = ['type'=> 'meta', 'content'=> $img_src ];
+			}
+
+
+			// for each schema data item
+			foreach( apply_filters('evo_event_schema', $_schema_data_array ,$EVENT, $EVENT->ID) as $key=>$value){
+
+				$_item_prop = $key;
 				$__scheme_data .= "<".(!empty($value['type'])? $value['type']:'meta') ." itemprop='". esc_attr( $key ) ."' ".(!empty($value['content'])? 'content="'. esc_html( $value['content'] ).'"':'') ." ". ( !empty($value['attr'])? $value['attr']."='". esc_html( $value['attrcontent'] )."'":'');
 
 				if(!empty($value['itemtype'])) $__scheme_data .= ' itemscope itemtype="'. esc_html( $value['itemtype'] ) .'"';
@@ -516,79 +509,86 @@ class EVO_Cal_Event_Structure extends EVO_Cal_Event_Structure_Top{
 
 		// JSON LD
 		if(!empty($schema_jsonld) && $schema_jsonld){
-			$__scheme_data .= '<script type="application/ld+json">';				
-
-			// event status
-			$_schema_eventstatus = ',"eventStatus":"'. $_ES .'"';
-
-			// location
-				$_schema_location = ''; 
+			$schema = [
+				'@context'           => 'https://schema.org',
+				'@type'              => 'Event',
+				'@id'                => 'event_' . $EVENT->get_event_uniqid(),
+				'eventAttendanceMode'=> $_AM,
+				'eventStatus'        => $_ES,
+				'name'               => $EVENT->post_title ?? '',
+				'url'                => $EVENT->get_permalink(),
+				'startDate'          => $_schema_starttime,
+				'endDate'            => $_schema_endtime,
+				'image'              => ! empty( $img_src ) ? $img_src : '',
+				'description'        => $__schema_desc, // define this *before* the schema block
+			];
+			
+			
+			// Location
+			$locations = [];
+			if ( ! empty( $location_type ) && $location_type === 'virtual' ) {
+				$locations[] = [
+					'@type' => 'VirtualLocation',
+					'url'   => $location_link ?? '',
+				];
+			}
+			if ( ! empty( $location_address ) ) {
+				$locations[] = [
+					'@type'   => 'Place',
+					'name'    => $location_name ?? '',
+					'address' => [
+						'@type'         => 'PostalAddress',
+						'streetAddress' => stripslashes( $location_address ),
+					],
+				];
+			}
+			if ( $locations ) {
+				$schema['location'] = $locations;
+			}
 				
-				if(!empty($location_type) && $location_type == 'virtual' || !empty($location_address)){
-					$_schema_location .= ',"location":';
+			// Organizer
+			if ( ! empty( $event_organizer ) ) {
+				$orgs = [];
+				foreach ( $event_organizer as $EO ) {
+					if ( empty( $EO->name ) ) continue;
+					$org = [ '@type' => 'Organization', 'name' => $EO->name ];
+					if ( ! empty( $EO->organizer_link ) ) {
+						$org['url'] = $EO->organizer_link;
+					}
+					$orgs[] = $org;
 				}
-
-				if(!empty($location_type) && $location_type == 'virtual' || !empty($location_address))
-					$_schema_location .= '[';
-
-				if(!empty($location_type) && $location_type == 'virtual'){
-					$_schema_location .= '{"@type":"VirtualLocation"';
-					if(!empty($location_link)) $_schema_location .= ',"url":"'.$location_link.'"';
-					$_schema_location .= '}';
+				if ( $orgs ) {
+					$schema['organizer'] = $orgs;
 				}
-				if(!empty($location_address)){
+			}
 
-					if(!empty($location_type) && $location_type == 'virtual')
-						$_schema_location .= ',';
-
-					if( !empty($location_name) ) 
-						$location_name = str_replace('"', "", $location_name);
-					$_name = !empty($location_name)? '"name":"'.$location_name.'",':'';
-					
-					$_schema_location .= '{"@type":"Place",'.$_name.'"address":{"@type": "PostalAddress","streetAddress":"'. str_replace("\,",",", stripslashes($location_address) ).'"}}';
+			// Performer (when option is enabled)
+			if ( $EVENT->check_yn( 'evo_event_org_as_perf' ) && ! empty( $event_organizer ) ) {
+				$performers = [];
+				foreach ( $event_organizer as $EO ) {
+					if ( empty( $EO->name ) ) continue;
+					$performers[] = [ '@type' => 'Person', 'name' => $EO->name ];
 				}
-				if(!empty($location_type) && $location_type == 'virtual' || !empty($location_address)){
-					$_schema_location .= ']';
+				if ( $performers ) {
+					$schema['performer'] = $performers;
 				}
+			}
 
-			// organizer 
-				$_schema_performer = $_schema_organizer = '';
-				if(!empty($organizer) && isset($organizer->name)){
-					$_schema_organizer = ',"organizer":{"@type":"Organization","name":"'.$organizer->name.'"'. 
-						( !empty($organizer_link)? ',"url":"'.$organizer_link.'"':'').
-						'}';				
-				}
+			// Offers
+			if ( $EVENT->get_prop( '_seo_offer_price' ) && $EVENT->get_prop( '_seo_offer_currency' ) ) {
+				$schema['offers'] = [
+					'@type'         => 'Offer',
+					'price'         => $EVENT->get_prop( '_seo_offer_price' ),
+					'priceCurrency' => $EVENT->get_prop( '_seo_offer_currency' ),
+					'availability'  => 'https://schema.org/InStock',
+					'validFrom'     => $_schema_starttime,
+					'url'           => $EVENT->get_permalink(),
+				];
+			}
 
-			// perfomer data using organizer
-				if( $EVENT->get_prop('evo_event_org_as_perf') && !empty($organizer) && isset($organizer->name) ){
-					$_schema_performer = ',"performer":{"@type":"Person","name":"'.$organizer->name.'"}';
-				}
+			$schema = apply_filters( 'eventon_event_json_schema_adds', $schema, $EVENT, $EVENT->ID );
 
-			// offers field
-				$_schema_offers = '';
-				if( $EVENT->get_prop('_seo_offer_price') && $EVENT->get_prop('_seo_offer_currency')){
-					$_schema_offers = ',"offers":{"@type":"Offer","price":"'. esc_html( $EVENT->get_prop('_seo_offer_price') ) .'","priceCurrency":"'. esc_html( $EVENT->get_prop('_seo_offer_currency') ).'","availability":"http://schema.org/InStock","validFrom":"'. esc_html( $_schema_starttime ) .'","url":"'. esc_url( $EVENT->get_permalink() ).'"}';
-				}
-
-			// build the schema content
-			$__scheme_data .= 
-				'{"@context": "http://schema.org","@type": "Event",
-				"@id": "event_'. esc_html( $EVENT->get_event_uniqid() ).'",
-				"eventAttendanceMode":"'. $_AM .'",
-				"name": '.(isset($EVENT->post_title)? '"'.htmlspecialchars( $EVENT->post_title, ENT_QUOTES ) .'"' :'').',
-				"url": "'. $EVENT->get_permalink() .'",
-				"startDate": "'.$_schema_starttime.'",
-				"endDate": "'.$_schema_endtime.'",
-				"image":'.(!empty($img_src) &&!empty($img_src)? '"'. esc_url( $img_src ).'"':'""').', 
-				"description":"'.$__schema_desc.'"'.
-			  	$_schema_location.
-			  	$_schema_organizer.
-			  	$_schema_performer.
-			  	$_schema_offers.
-			  	$_schema_eventstatus.
-			  	apply_filters('eventon_event_json_schema_adds', '', $EVENT, $EVENT->ID).
-			'}';
-			$__scheme_data .= "</script>";
+			$__scheme_data .= '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>';
 		}
 		$__scheme_data .= "</div>";
 

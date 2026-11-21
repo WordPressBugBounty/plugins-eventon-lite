@@ -1,9 +1,11 @@
 /**
  * Open AI Admin Scripts
- * @version 2.4.3
+ * @version 2.6
  */
 
 jQuery(document).ready(function($) {
+
+const BB = $('body');
 
 // show and hide the AI assist
 	$('body').on('click','.evoai_trig_open',function(){		
@@ -13,11 +15,12 @@ jQuery(document).ready(function($) {
 	});
 
 // Add Wand to places
-	$('#evcal_subtitle')
-			.after('<i class="evoai_trig fa fa-wand-magic-sparkles evoposa evot0 evor10 evoh100p evodfx evofxaic evocurp evohoop7" data-val="subtitle" data-l="1"></i>');
+    const trigClasses = `evoai_trig fa fa-wand-magic-sparkles evoposr evot0 evor10 evoh100p evodfx evofxaic evofxjcc evocurp evoop5 evohoop10 evopad5 evobr5 evomarl10`;
+	BB.find('.evodata_subtitle')
+			.after('<i class="'+ trigClasses +'" style="box-shadow: 0px 0px 0px 2px #988cd0; height: 25px;width: 25px;" data-val="subtitle" data-l="1"></i>');
 	
 // any AI trigger item
-$('body').on('click', '.evoai_trig', function() {
+BB.on('click', '.evoai_trig', function() {
 	let val = $(this).data('val');
     let level = $(this).data('l'); // Get the level from data-l
     

@@ -224,7 +224,7 @@ class EVO_Cal_Event_Structure_Top{
 					if( isset($SC['hide_et_tl']) && $SC['hide_et_tl'] == 'yes'):
 					else:
 
-						$OT.= "<span class='evoet_time_expand level_3 evcal_desc_info evogap10'>";
+						$OT.= "<span class='evoet_time_expand level_3 evcal_desc_info evogap5 evofxdrc evofxaifsi'>";
 
 						// time
 						if($is_array_eventtop_fields && in_array('time', $eventtop_fields) && isset($object->html)){
@@ -239,6 +239,8 @@ class EVO_Cal_Event_Structure_Top{
 							if( !EVO()->cal->check_yn('evo_gmt_hide','evcal_1') && !empty($EVENT->gmt) ){
 								$timezone_text .= "<span class='evo_tz marl5'>(". $EVENT->gmt .")</span>";
 							}
+
+							$OT.= "<span class='evodfxi evofxdrr evogap10 evofxaic'>";
 
 							// event time
 							$OT.= "<em class='evcal_time evo_tz_time level_4'><i class='fa fa-clock-o evomarr10'></i>". apply_filters('evoeventtop_belowtitle_datetime', $object->html['html_fromto'], $object->html, $object) . $timezone_text ."</em> ";
@@ -256,6 +258,8 @@ class EVO_Cal_Event_Structure_Top{
 							if( $EVENT->echeck_yn('show_dur') && $EVENT->duration > 0){
 								$OT.= "<span class='evo_time_dur'><i class='fa fa-hourglass-half evofz12i evomarr5'></i>". evo_lang('Duration') .' '.$this->help->get_human_time( $EVENT->duration ) ."</span>";
 							}
+
+							$OT.= "</span>";
 						}
 						
 						
@@ -284,13 +288,38 @@ class EVO_Cal_Event_Structure_Top{
 					$OT.="<span class='evcal_desc3'>";
 
 					//organizer
-						if($object->fields_ && in_array('organizer',$object->fields) && !empty($event_organizer) 
-						){
+						if($object->fields_ && in_array('organizer',$object->fields) && !empty($event_organizer)){	
+							$names = [];
 
-							$OT.="<span class='evcal_oganizer level_4'>
-								<em><i>".( eventon_get_custom_language( $evOPT2,'evcal_evcard_org', 'Event Organized By')  ).':</i></em>
-								<em class="evoet_dataval">'.$event_organizer->name."</em>
+							//error_log( print_r($event_organizer, true));
+
+							// all organizers
+							foreach($event_organizer as $EO_id=>$EO){
+								if( empty( $EO->name)) continue;
+								$names[] = $EO->name;
+							}
+
+							if( count( $names ) > 0 ){
+
+								$formatted_names = [];
+							    foreach($names as $index => $name) {
+							        // Check if this is NOT the last element in the array
+							        if ($index < count($names) - 1) {
+							            // Add the comma inside the em tag
+							            $formatted_names[] = "<em class='evopad0i'>$name, </em>";
+							        } else {
+							            // Last element gets no comma
+							            $formatted_names[] = "<em class='evopad0i'>$name</em>";
+							        }
+							    }
+							    $names_html = implode('', $formatted_names);
+
+								$OT.="<span class='evcal_oganizer level_4'>
+								<em><i>".( eventon_get_custom_language( $evOPT2,'evcal_evcard_org', 'Event Organized By')  ).":</i></em>
+								<span class='evodfxi evofxdrr evogap5'>". $names_html ."</span>
 								</span>";
+							}
+
 						}
 					//event type
 					if($object->tax)	$OT.= $object->tax;

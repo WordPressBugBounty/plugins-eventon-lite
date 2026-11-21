@@ -1,6 +1,6 @@
 /**
  * EventON Elements CSS 
- * @version 2.5
+ * @version 2.6
  */
 
 :root{
@@ -29,7 +29,7 @@
         color: #8e8e8e;
     }
     .evo_elm_row select.evo_elm_dropdown{
-        border: none;
+        border: none;border-radius: 10px;
         box-shadow: 0px 0px 0px 1px var(--evocg10);
     }
     .evo_elm_afterstatement .evo_elm_row p.evo_field_container input,
@@ -117,6 +117,20 @@
     .evo_elm_button:hover .evo_btn_vis
     {color: var(--evo_color_prime);}
 
+/* color picker */
+    .evo_color_selector{
+            border-radius: 15px;
+        padding: 0px;
+        transition: 250ms;
+        border: 2px solid var(--evo_cl_b10);
+    }
+    .evo_color_selector:hover{border-color: var(--evo_cl_b30)}
+    .evselectedColor.evo_set_color{
+            margin: 2px!important;
+        box-shadow: 0px 0px 0px 2px #fff;
+        border-radius: 10px;
+    }
+    
 /* custom select 2 */ 
     .evoelm_sel2_opt_list {  
         z-index: 1000;max-height: 300px;
@@ -385,23 +399,19 @@
 
 /* icon selector everywhere */
     .evo_icon_selector{}
-    .evo_icon_selector ul{    margin-top: 0;}
-    .evo_icon_selector ul li{
-        display: inline-block;
-        cursor: pointer;
-        margin: 0;
-        padding: 9px;
-    }
-    .evo_icon_selector ul li.selected{background-color: var(--evo_color_prime);}
-    .evo_icon_selector ul li.selected i{}
+    .evo_icon_selector ul li.selected{background-color: var(--evo_color_prime);border-radius: 10px; color:#fff;}
     .evo_icon_selector ul li i{
         font-size: 28px;
         width: 28px;
         transition: all linear 0.1s;
         display: flex;
-        justify-content: center;
+        justify-content: center;        
     }
-    .evo_icon_selector ul li:hover i{  transform: scale(1.2); color:var(--evo_color_prime);}
+    .evo_icon_selector ul li:hover{
+        background-color: var(--evo_cl_b20);
+        border-radius: 10px;
+    }
+    .evo_icon_selector ul li:hover i{ }
     .evo_icon_search_bar{margin-top: 10px}
 
     .evo_icon_search{
@@ -409,52 +419,44 @@
         padding: 7px 10px;
         margin-bottom: 5px;
     }
-    
+    :root{
+        --evo_elm_icon_borderrad: 10px;
+    }
 
     .ajde_icons.default{
-        height: 35px; width: 45px;
+        height: 45px; width: 45px;
         padding: 0;
         display: inline-block;
-        background-color: #CDCDCD;
         cursor: pointer;
         border-radius: 5px;
         position: relative;
         box-sizing:border-box;
     }
     .ajde_icons.default.fa.focused{background-color: #333; color: #fff; }
-    .ajde_icons.default.fa.so{border-radius: 5px;}
-    .ajde_icons.default.fa{border-radius: 5px 0 0 5px;}
+    .ajde_icons.default.fa.so{border-radius: var(--evo_elm_icon_borderrad);}
+    .ajde_icons.default.fa{border-radius: var(--evo_elm_icon_borderrad) 0 0 var(--evo_elm_icon_borderrad);}
     .ajde_icons.default.fa:before{
         font-size: 24px;
         text-align: center;
         margin: auto;
         width: 100%; height: 100%;
-        display: block;line-height: 100%;
-        padding-top: 5px;
+        display: flex; line-height: 100%; align-items: center;justify-content: center;
     }
     .ajde_icons em{display: none;}
-    .ajde_icons.fa em{
-        cursor: pointer;    
+    .ajde_icons.fa em{   
         content: "X";
-        position: absolute;
         left: 45px;
-        height: 35px;
-        width: 20px;
+        height: 45px;
+        width: auto;
         top: 0;
-        display: block;
-        color: #C7C7C7;
         /*z-index: -1;*/
-        background-color: #E0E0E0;
-        border-radius: 0 5px 5px 0;
+        border-radius: 0 var(--evo_elm_icon_borderrad) var(--evo_elm_icon_borderrad) 0;
         font-family: var(--evo_font_2);
         font-size: 18px;
         font-style: normal;
         padding:  8px 5px;
         line-height: 100%;
         box-sizing:border-box;
-    }
-    .ajde_icons.fa em:hover{
-        background-color: #C0C0C0; color: #fff;
     }
 
 /* lightbox select field */

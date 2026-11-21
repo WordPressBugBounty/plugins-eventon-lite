@@ -1,6 +1,6 @@
 /**
  * all event post types and taxonomy styles
- * @version 2.5
+ * @version 2.6
  */
 
 
@@ -36,18 +36,19 @@
 		width:20px; 
 		margin:3px 6px 3px 0; 
 		float:left;border:2px solid #f6f6f6;
-		border-radius:50%;
+		    border-radius: 8px;
+    	transition: 200ms;
 	}
 	.evcal_color_box:hover{border:2px solid #8f8f8f}
 	.evo_set_color{
 		width: 100%;
 	    height: 70px;
-	    border-radius: 25px 25px 0;
+	    border-radius: 15px;
 	    display: flex;
 	    justify-content: center;
 	    align-items: center;
 	    flex-direction: column;
-	    box-shadow: 0px 0px 14px -5px;
+	    margin: 0;
 	}
 	.evo_color_selector span{display:block;line-height: 1.2;}
 	.evcal_color_hex{padding:0;font-size:20px; text-transform:uppercase;font-weight: 800;}
@@ -128,11 +129,11 @@
 	#evo_mb .evo_date_edit{display: flex}
 	#evcal_dates .evo_date_time_select .evo_date_edit input.evo_dpicker, 
 	#evo_mb input.datepickerprevdate{
-		    border-radius: 20px;padding: 7px 10px; margin-right: 5px;
+		    border-radius: 10px;padding: 7px 10px; margin-right: 5px;
 	}
 	#evcal_dates .evo_date_time_select .evo_time_edit .time_select select,
 	#evo_mb .time_select select
-	{border-radius: 20px;}
+	{border-radius: 10px;}
 	#evcal_dates .evo_date_time_select .evo_date_edit input:hover, 
 	#evcal_dates .evo_date_time_select .evo_date_edit select:hover{opacity: 0.6}
 
@@ -574,28 +575,10 @@
 	    margin: 10px 0px 10px;
 	    border-radius: 10px;
 	}
-	.evomb_header:after{
-		content: "\f343";
-		height: 20px;
-		width: 14px;
-		display: block;
-		color: #1f1f1f;
-		position: absolute;
-		right: 15px;
-		top: 17px;
-		font: 400 16px/1 dashicons;
-		-webkit-font-smoothing: antialiased;
-  		-moz-osx-font-smoothing: grayscale;
-  		text-decoration: none!important;
-	}
 	.evomb_section{border-bottom: 1px solid var(--evo_border_c);}
-	.evomb_header.closed:after{content: "\f347";}
-	.evomb_header:hover .evomb_icon{opacity:1}
 	.evomb_header{
 		padding:15px;
-		position:relative;
-		cursor:pointer;
-		box-sizing:content-box;
+		position:relative;box-sizing:content-box;
 	}
 	.evomb_icon{display:block;position:absolute; margin-top: 2px;background-repeat:no-repeat;}
 	.evomb_icon.evII{background-position:top center;}
@@ -654,6 +637,9 @@
 	}
 
 /* collapsable button */
+	#collapse-button.ajde-collapse-menu:hover {
+	    background-color: transparent;
+	}
 	.evo_event_snav_close.ajde-collapse-menu span, 
 	.evo_event_snav_close.ajde-collapse-menu #collapse-button div:after{
 		color: var(--evo_color_1);
@@ -663,7 +649,7 @@
 		color: var(--evo_color_prime);
 	}
 	.evo_event_settings_nav.mini{min-width: auto;width: auto;}
-	.evo_event_settings_nav.mini .evo_settings_section_trig span{display: none;}
+	.evo_event_settings_nav.mini .evo_settings_section_trig span.boxNM{display: none;}
 	#collapse-button.evo_event_snav_close .collapse-button-label{display: block;}
 	#collapse-button.evo_event_snav_close.close .collapse-button-label{display: none;}
 	#collapse-button.evo_event_snav_close .collapse-button-icon:after{

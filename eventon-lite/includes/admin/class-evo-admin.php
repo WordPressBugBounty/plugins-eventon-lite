@@ -190,7 +190,9 @@ class evo_admin {
 		);
 		add_submenu_page( 
 			'eventon', 
-			__('EventON Lite - Extend','eventon') , __('Extend','eventon') , 
+			__('EventON Lite - Extend','eventon') , 
+			'<span class="evo_text_atten">'.__('Upgrade to Full','eventon') ."</span>", 
+			//__('Extend','eventon') , 
 			'manage_eventon', 'eventon-extend', 
 			array($this,'eventon_settings_page') 
 		);
@@ -312,6 +314,11 @@ class evo_admin {
 					'html'=> array(
 						'preload_general' => EVO()->calendar->helper->get_preload_general_html(),
 					),
+					'is_admin'=> true,
+					't'=> apply_filters('evo_admin_localized_text',[ // @5.0.3
+						'search_icons'=> __('Search Icons'),
+						'toggle_menu'=> __('Toggle Menu'),
+					])
 					//'shortcode_keys'=> EVO()->shortcode_gen->get_sc_key_assoc()
 				)
 			);

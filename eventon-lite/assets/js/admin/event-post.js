@@ -1,15 +1,57 @@
 /** 
  * Event Post script
- * @version  2.5
+ * @version  2.6
  */
 jQuery(document).ready(function($){
 
 	const BB = $('body');
+	const eventMetaBox = $('#ajdeevcal_mb1');
 
 	var date_format = $('#evcal_dates').attr('date_format');
 	var time_format = ($('body').find('input[name=_evo_time_format]').val()=='24h')? 'H:i':'h:i:A';
 	var RTL = $('body').hasClass('rtl');
 
+	const EVO_Event_Post_Handling = {
+		E:{
+			B: $('body'),
+			sp: $('#evo_sp'), // side panel content
+		},
+
+		run(){
+			const {E} = this;
+			E.B.on('click','.evo_settings_section_trig', (e)=> this.opening_section(e));
+			E.B.on('click','.evo_event_snav_close', (e)=> this.snav_close(e));
+		},
+		opening_section(e){
+			e.preventDefault();
+			const $el = $(e.currentTarget);
+
+			const id = $el.data('id');
+			$el.addClass('evoclp').siblings().removeClass('evoclp');
+			$el.closest('.evo_event_main_settings_in').find('.evomb_section').each(function(){
+				if( $(this).attr('id') == 'ev_add_func') return;
+				$(this).removeClass('evodfx').addClass('evodn');
+				if( $(this).hasClass( id )) $(this).removeClass('evodn').addClass('evodfx');
+			})
+		},
+		snav_close(e){
+			e.preventDefault();
+			const $el = $(e.currentTarget);
+
+			let closed = $el.hasClass('close');
+
+			closed = closed ? false: true;
+
+			const snav = $el.closest('.evo_event_settings_nav');
+			const $navitem = snav.find('.evo_settings_section_trig');
+			$el.toggleClass('close', closed);
+			$navitem.toggleClass('evotooltipfree R mini evomarr10i evopadr0i evoboxbb evotac', closed);
+            snav.toggleClass('mini', closed);
+		}
+	}
+	EVO_Event_Post_Handling.run();
+
+	
 	// event status
 		BB.on('evo_row_select_selected', function(event, P,V){
 			if(P.hasClass('es_values')){
@@ -18,21 +60,7 @@ jQuery(document).ready(function($){
 			}
 		});
 	
-	//Handle Opening event setting sections @since 2.5
-		BB.on('click','.evo_settings_section_trig',function(){
-			const id = $(this).data('id');
-			$(this).addClass('evoclp').siblings().removeClass('evoclp');
-			$(this).closest('.evo_event_main_settings_in').find('.evomb_section').each(function(){
-				//console.log($(this).attr('id'));
-				if( $(this).attr('id') == 'ev_add_func') return;
-				$(this).removeClass('evodfx').addClass('evodn');
-				if( $(this).hasClass( id )) $(this).removeClass('evodn').addClass('evodfx');
-			})
-		}).on('click','.evo_event_snav_close',function(){
-			const snav = $(this).closest('.evo_event_settings_nav');
-			$(this).toggleClass('close');
-            snav.toggleClass('mini', $(this).hasClass('close'));
-		});
+
 
 	// virtual event
 	// 4.0.3
@@ -251,31 +279,7 @@ jQuery(document).ready(function($){
 	    	});
 	    	INPUT.val( JSON.stringify(EIDS) );
     	
-	    }
-	    
-	// meta box sections
-	// click hide and show
-		BB.on('click','.evomb_header',function(){			
-			var box = $(this).siblings('.evomb_body');			
-			if(box.hasClass('closed')){
-				$(this).removeClass('closed');
-				box.show().removeClass('closed');
-			}else{
-				$(this).addClass('closed');
-				box.hide().addClass('closed');
-			}
-			update_eventEdit_meta_boxes_values();
-		});
-		
-		function update_eventEdit_meta_boxes_values(){
-			var box_ids ='';
-			
-			BB.find('.evomb_body').each(function(){				
-				if($(this).hasClass('closed'))
-					box_ids+=$(this).attr('box_id')+',';
-			});		
-			$('#evo_collapse_meta_boxes').val(box_ids);
-		}
+	    }	    
 	
 	// location picker
 		$('#evcal_location_field').on('change',function(){

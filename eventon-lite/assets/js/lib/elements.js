@@ -1,10 +1,50 @@
 /**
  * EventON elements
- * @version: 4.9.2
+ * @version: 2.6
  */
 jQuery(document).ready(function($){
 
 const BB = $('body');
+const EHAND = evo_admin_ajax_handle;
+
+const ELM_process = {
+	E:{ body: $('body')},
+	init(){
+		const { E } = this;
+		// Password toggle
+    	E.body.on('click', '.evoelm_opennewtab_trig', (e) => this.opennewtab(e));
+    	E.body.on('click', '.evo_icons_trig_check', (e) => this.icon_select_handle(e));
+	},
+	opennewtab(e){
+		const { E } = this;
+		const $el = $(e.currentTarget);
+
+		curVal = $el.data('val');
+		newVal = curVal =='yes'? 'no':'yes';
+
+		$el.data('val', newVal);
+		$el.find('input').val( newVal );
+
+		const onClass = "evobgcl1 evoclw";
+		if( newVal == 'yes'){
+			$el.find('i').addClass( onClass ).removeClass('evoop4');
+		}else{
+			$el.find('i').addClass('evoop4').removeClass( onClass );
+		}		
+	},
+	// Toggle password visibility
+    togglePassword(event) {
+    	const $trigger = $(event.currentTarget);
+		const $icon = $trigger.find('i');
+
+        let $input = $trigger.parent().nextAll('.evo_field_container').find('input');
+	    console.log($input);
+
+        $icon.toggleClass('fa-eye fa-eye-slash');
+        $input.attr('type', $icon.hasClass('fa-eye') ? 'password' : 'text');
+    },
+}
+ELM_process.init();
 
 // process element interactivity on demand
 	$.fn.evo_process_element_interactivity = function(O){
@@ -111,6 +151,29 @@ const BB = $('body');
 		
 		$('body').trigger('evo_angle_set',[$(this), deg]);
 	});
+// Step button
+	BB.on('click','.evoelm_SB_trig',function(event) {
+		const s = $(this);		
+		const row = s.closest('.evo_elm_row');
+		const type = s.data('t');
+
+		// if deselecting parent value
+		let deselect = s.hasClass('evobgclpi') && type == 'par';
+
+		const sV = deselect ? '': s.data('v');
+
+		s.parent().find('.evoelm_SB_trig').removeClass('evobgclpi evoclwi');
+		if( !deselect) s.addClass('evobgclpi evoclwi');
+
+		s.parent().find('.evoelm_SB_val').val( sV );
+
+		if( type == 'child' ) return;
+
+		// show child
+		row.find('.evoelm_SB_child').addClass('evodn');
+		row.find('.evoelm_SB_child.evoelm_key_'+ sV).removeClass('evodn');
+	});
+
 
 // Attach an image
 
@@ -271,15 +334,25 @@ const BB = $('body');
 
 
 // ICON font awesome selector	
-	BB.on('click','.evo_icons', function(){
+	BB.on('click','.evo_icons', function(e){ 
+		e.preventDefault();e.stopPropagation();
 
 		const el = $(this);
 		
 		el.evo_open_sidepanel({
 			'uid':'evo_open_icon_edit',
-			'sp_title':'Edit Icons',
+			'sp_title': `<div class='evodfx evofxdrr evogap10 evofxaic'>Edit Icons
+				<p class='evo_icon_search_bar evomar0i evopad0i evoff_2 evoposr'>
+					<i class='fa fa-search evoposa evoh100p' style='    top: 10px;  left: 8px;'></i>
+					<input id='evo_icon_search' type='search' class='evo_icon_search evobr20i evomar0i' style='padding: 5px 15px 5px 30px;min-height:auto' placeholder='${EHAND.t.search_icons}'/>
+				</p>
+			</div>`,
+			//'content':'test',
 			'content_id': 'evo_icons_data',
-			'other_data': el.data('val')
+			'other_data': el.data('val'),
+			'size':'med',
+			fresh_content:true,
+			replace_content:true,
 		});
 		BB.find('.evo_icons').removeClass('onfocus');
 		el.addClass('onfocus');
@@ -319,14 +392,14 @@ const BB = $('body');
 			icon_on_focus = BB.find('.evo_icons.onfocus');
 
 			// move search to header
-			el.find('.evo_icon_search_bar').appendTo( el.find('.evosp_head') );
+			//el.find('.evo_icon_search_bar').appendTo( el.find('.evosp_head') );
 		}
 
 		var scrollto_icon = function(){
 			if( settings.icon_val == '' ) return;
 			const icon_in_list = el.find('li[data-v="' +settings.icon_val+ '"]');
 				icon_in_list.addClass('selected');
-			$('#evops_content').scrollTop( icon_in_list.position().top -100);
+			el.find('.evosp_body').scrollTop( icon_in_list.position().top -100);
 		}
 
 		// select an icon
@@ -343,7 +416,7 @@ const BB = $('body');
 			//console.log(icon);
 
 			icon_on_focus
-				.attr({'class':'evo_icons ajde_icons default fa '+icon + extra_classes })
+				.attr({'class':'evo_icons ajde_icons default evobgcg5 evoHbgcg10 fa '+icon + extra_classes })
 				.data('val', icon)
 				.removeClass('onfocus');
 			icon_on_focus.siblings('input').val(icon);
@@ -362,8 +435,6 @@ const BB = $('body');
 		el.on('keyup', '.evo_icon_search',function(event){
 			var keycode = (event.keyCode ? event.keyCode : event.which);
 			var typed_val = $(this).val().toLowerCase();
-
-			console.log('e');
 			
 			el.find('li').each(function(){
 				const nn = $(this).data('v');
@@ -420,13 +491,54 @@ const BB = $('body');
             e.stopPropagation();
             const $option = $(e.currentTarget);
             const { $row, $list } = getRowAndList($option);
+            const isMulti = $list.hasClass('mul');
             const key = $option.data('value');
             const text = $option.text();
 
-            $row.find('.evoelm_sel2_val').val(key);
-            $row.find('.evoelm_sel2_cur_v').html(text);
-            $option.addClass('selected').siblings().removeClass('selected');
-            $list.hide();
+            if (isMulti) {
+                // Multi-select: toggle selection
+                $option.toggleClass('selected');
+                
+                // Collect all selected options
+                const selected = $list.find('.evoelm_sel2_opt.selected')
+				    .map((_, opt) => {
+				        const $opt = $(opt);
+				        return {
+				            key:  $opt.data('value'),
+				            text: $opt.text()
+				        };
+				    })
+				    .get();
+
+				// Then use:
+				const selectedKeys  = selected.map(item => item.key);
+				const selectedTexts = selected.map(item => item.text);
+
+                // Update hidden input with JSON array
+                $row.find('.evoelm_sel2_val').val(JSON.stringify(selectedKeys));
+                /*$row.find('.evoelm_sel2_val').val( 
+				    selected.length ? selectedKeys.join(',') : ''
+				);*/
+                
+                // Build pills
+                $row.find('.evoelm_sel2_cur_v').html(
+				    selected.length
+				        ? selected.map(item => 
+				            `<span class="evopad5-10 evobgclg6 evobr10" data-value="${item.key}">${item.text}</span>`
+				          ).join('')
+				        : ''
+				);
+		        const $containerFin = $row.find('.evoelm_sel2_cur_fin');      		
+
+                
+                // Keep dropdown open
+            } else {
+                // Single-select: existing behavior
+                $row.find('.evoelm_sel2_val').val(key);
+                $row.find('.evoelm_sel2_cur_v').html(text);
+                $option.addClass('selected').siblings().removeClass('selected');
+                $list.hide();
+            }
         },
         '.evoelm_sel2_search:input search': e => {
             const $input = $(e.currentTarget);
@@ -438,11 +550,9 @@ const BB = $('body');
             });
         },
         ':click': e => {
-
             const $target = $(e.target);
-            if ($target.closest('#wp-content-wrap').length > 0) return
+            if ($target.closest('#wp-content-wrap').length > 0) return;
             if (!$target.closest('.evoelm_sel2').length || $target.is('.evoelm_sel2_hide')) {
-                //e.stopPropagation();
                 $('.evoelm_sel2_opt_list').hide();
             }
         }

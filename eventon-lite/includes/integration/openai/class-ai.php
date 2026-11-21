@@ -1,16 +1,21 @@
 <?php 
 /**
  * Open AI Integration
- * @version 2.4.5
+ * @version 2.6
  */
 
 class EVO_OpenAI{
-public function __construct(){
+	public function __construct(){
 		add_action('admin_init',array($this,'init'));
 		add_filter('eventon_settings_3rdparty', array($this, 'settings'), 10, 1);
+		add_action( 'eventon_settings_3rdparty_headers', array( $this, 'setting_headers' ), 10, 1 );
 
 		// include ai caller
 		add_action('evo_admin_event_only_page', array($this, 'only_eventedit_page'));
+	}
+	public function setting_headers( $arr){
+		$arr['openai'] = [__('OpenAI','eventon'), '<i class="fab fa-openai evomarr5 evofz18"></i>'];
+		return $arr;
 	}
 
 	public function init(){
@@ -277,11 +282,8 @@ public function __construct(){
         <!-- inline styles -->
 	        <style type="text/css">
 	        	.evoai_btn{z-index: 9}
-	        	.evoai_btn button{
-				    box-shadow: 0px 0px 10px -5px #333;
-				    border: none;outline: none;
-	        	}
-	        	.evoai_btn button:hover{box-shadow: 0px 0px 5px 5px var(--evo_color_prime); }
+	        	
+	        	
 	        	#evoai_bar{    pointer-events: none;z-index: 900000;padding: 10px 40px 30px;box-sizing: border-box;    	}
 	        	#evoai_bar.show{opacity:1!important;display: flex!important; height:100%;}	        	
 	        	.evoai_bar_in{ box-shadow: 0px 0px 10px #333;
@@ -328,10 +330,44 @@ public function __construct(){
 	        	.evoai_bar_in_response.animate-in {  animation: evoai_popIn 0.3s ease forwards; /* 0.3s duration, ease timing */}
 	        	.evoai_assist_now span:hover i{display: inline-block;}
 
+	        	@property --evoai_ang {
+				  syntax: "<angle>";
+				  inherits: false;
+				  initial-value: 0deg;
+				}
+				.evoai_anim4 {
+				  --c: #05aafb;
+				  position: relative;
+				  display: grid;
+				  place-items: center;
+				}
+	        	.evoai_anim4::before {
+				  content: "";
+				  position: absolute;
+				  inset: 0;
+				  padding: 0.2em;
+				  border-radius: inherit;
+				  background: conic-gradient(from var(--evoai_ang), var(--c), color-mix(in oklch, var(--c), #ec4899 80%), var(--c));
+				  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+				  -webkit-mask-composite: xor;
+				  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+				  pointer-events: none;
+				  animation: evoai_anim_spin 4s linear infinite;
+				}
+				@keyframes evoai_anim_spin {
+				  to { --evoai_ang: 360deg; }
+				}
+	        	.evoai_btn button{
+				    box-shadow: 0px 0px 10px -5px #333;
+				    border: 1px solid #e2e8f0;outline: none;
+	        	}
+
 	        	#evcal_subtitle:before{}
 	        </style>
 	        <div class='evoai_btn evoposf evob0 evor0'>
-	        	<button class='evoai_trig_open evobr10 evobgcp evofz24 evopad10i evomar10i evocurp evo_transit_all evo_trans_sc1_1 evotooltipfree L evoHbgcw' title="<?php _e('Use AI to enhance event content','eventon');?>"><i class='fa fa-wand-magic-sparkles'></i></button>
+	        	<button class='evoai_trig_open evobr15 evobgcw evofz14 evopad0i evomar10i evocurp evotrans evo_trans_sc1_1i evoHbgcw evoai_anim4' style='height: 35px;width: 35px; '>
+	        		<i class='fa fa-wand-magic-sparkles evotooltipfree L evotrans' title="<?php _e('Use AI to enhance event content','eventon');?>"></i>
+	        	</button>
 	        </div>
 
 	        <div id='evoai_bar' class='evoposf evob0 evow100p evofxdrcr' style="opacity: 0;display: none;">
@@ -380,8 +416,12 @@ public function __construct(){
 		return true;
 	}
 
-	function settings($array){
-		$array[] = array('type'=>'sub_section_open','name'=>__('OpenAI','eventon'));
+	public function settings($array){
+		$array[] = array('type'=>'sub_section_open',
+			'name'=> __('OpenAI','eventon'),
+			'id'=> 'openai'
+		);
+
 
 		$array[] = array('id'=>'evoai_note','type'=>'note',			
 			'name'=> sprintf('%s <a href="%s" target="_blank">%s <i class="fa fa-up-right-from-square"></i></a> %s',
@@ -394,25 +434,28 @@ public function __construct(){
 
 		$array[] = array('type'=>'yesno','id'=>'evoai_on', 'name'=>__('Activate AI on Events','eventon'), 'afterstatement'=> 'evoai_on');
 		$array[] = array('id'=>'evoai_on','type'=>'begin_afterstatement');
+			
+		
+
+			$array[] = array('type'=>'text','id'=>'evoai_key', 'name'=>__('OpenAI API Key','eventon'));
+			$array[] = array('type'=>'select','id'=>'evoai_model', 
+				'name'=>__('Model','eventon'),
+				'options'=> array(
+					'gpt-4o-mini'=> __('GPT-4o Mini'),
+					'gpt-3.5-turbo'=> __('GPT-3.5 Turbo'),	
+					'gpt-4o'=> __('GPT-4o'),
+				),
+				'tooltip'=> __('(4o-mini) for better quality at lower cost than 3.5. (4o) If you need top-tier creative premium output. (3.5) for simple, fast and cheaper than 4o.')
+			);
+
+			$array[] = array('type'=>'code','content'=> $this->usage_data());
 			$array[] = array('id'=>'evoai_roles',
 				'type'=>'checkboxes',
 				'name'=> __('Choose user roles that can use AI for events. If none selected, only admins can use it. Admins always have full access.' ),
 				'options'=>$this->user_roles(),
 			);
+
 		$array[] = array('id'=>'evoai_on','type'=>'end_afterstatement');
-
-		$array[] = array('type'=>'text','id'=>'evoai_key', 'name'=>__('OpenAI API Key','eventon'));
-		$array[] = array('type'=>'select','id'=>'evoai_model', 
-			'name'=>__('Model','eventon'),
-			'options'=> array(
-				'gpt-4o-mini'=> __('GPT-4o Mini'),
-				'gpt-3.5-turbo'=> __('GPT-3.5 Turbo'),	
-				'gpt-4o'=> __('GPT-4o'),
-			),
-			'tooltip'=> __('(4o-mini) for better quality at lower cost than 3.5. (4o) If you need top-tier creative premium output. (3.5) for simple, fast and cheaper than 4o.')
-		);
-
-		$array[] = array('type'=>'code','content'=> $this->usage_data());
 
 		$array[] = array('type'=>'sub_section_close');
 		return $array;

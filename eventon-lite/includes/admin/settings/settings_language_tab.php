@@ -2,7 +2,7 @@
 /**
  * Language Settings 
  *
- * @version		2.5
+ * @version		2.6
  * @package		EventON/settings
  * @category	Settings
  * @author 		AJDE
@@ -34,10 +34,10 @@ class evo_settings_lang extends EVO_Lang_Settings{
 		<form class='evo_settings_form' method="post" action=""><?php settings_fields('evcal_field_group'); 
 			wp_nonce_field( AJDE_EVCAL_BASENAME, 'evcal_noncename' ); ?>
 			<div id="evcal_2" class="postbox evcal_admin_meta curve">	
-				<div class="inside">
-					<h2 class='evoff_1'><i class='fa fa-language evomarr10'></i> <?php echo ucwords(__('Type in custom language text for front-end calendar','eventon'));?></h2>
+				<div class="inside evopad0i">
+					<h2 class='evoff_1 evopad10i'><i class='fa fa-language evomarr10'></i> <?php echo ucwords(__('Type in custom language text for front-end calendar','eventon'));?></h2>
 
-					<div class='evodfx evomart10 evo_bordert evo_borderb evomarb20 evopadb10 evopadt10'>
+					<div class='evodfx  evo_bordert evoborderb evopad10'>
 					<?php 
 
 						// process lang select option values
@@ -50,7 +50,7 @@ class evo_settings_lang extends EVO_Lang_Settings{
 							'_echo'=> true,
 							'type'=> 'select',
 							'row_class'=>'evo_lang_select_l',
-							'field_class'=> 'evo_lang_selection',
+							'field_class'=> 'evo_lang_selection evobr10i',
 							'options'=> $_lang_options,
 							'value'=> $this->lang_version,
 							'name'=> __('Select your language','eventon'),
@@ -61,15 +61,49 @@ class evo_settings_lang extends EVO_Lang_Settings{
 							'id'=>'evo_current_lang'
 						));
 
+						$btn_gen_class = 'evotooltipfree L evofz18i evopad10 evobr10 evoHbgclg20 evotrans';
+
 						?>
-						<div class='evo_lang_search'>
-							<p><input type='search' class='evo_lang_search_in' placeholder='<?php _e('Search by text string.','eventon');?>'/></p>
+						<div class='evo_lang_search evodfx evofx_dr_r evofx_ai_c evogap5'>
+							<p class='evodni evolang_search_box evobr10 evobrdB1 evoposr evodfx evofxdrr evofxaic evotrans'>
+								<input type='search' class='evo_lang_search_in evoboxsnI evobrni evobgtI evopad5-15 evoBoxshF1' placeholder='<?php _e('Search by text string.','eventon');?>'/>
+							</p>
+
+							<button class='evonobtn evobgt evopad0i' id='evo_btn_trig_search'>
+								<i class='fa fa-search <?= $btn_gen_class;?>' title='<?php _e('Search Language Strings','eventon');?>'></i>
+							</button>
+
+							<?php
+							EVO()->elements->print_trigger_element(
+								array(
+									'class_attr'=> 'evonobtn evobgt evopad0i evolb_trigger',
+									'extra_classes'=>'',
+									'title'=> "<i class='fa fa-download {$btn_gen_class}' title='". __('Import Language Strings','eventon')."'></i>",
+									'id'=>'evo_lang_import',
+									'dom_element'=> 'button',
+									'uid'=>'evo_lang_import',
+									'lb_class' =>'evo_lang_import',
+									'lb_title'=> __('Import EventON Language Strings','eventon'),	
+									'ajax_data'=>array(
+										'action'=> 'eventon_get_import_lang'
+									),
+								),'trig_lb'
+							);
+							?>
+
+							<button class='evo_lang_export_btn_open evonobtn evobgt evopad0i evopreventDefault evoposr'  id='evo_btn_trig_import'>
+								<i class='fa fa-file-export <?= $btn_gen_class;?>' title='<?php _e('Export Language Strings','eventon');?>'></i>
+								<span class='evo_lang_export_btn_menu evodni evoposa evodfx evofxdrc evobgcw evotal evoboxsh1 evobr10 evoofh' style="width:200px; right:0">
+									<span data-t="var" class='evo_lang_export_btn evopad5 evoHbgclg10 evocurp'><?php _e('Export using variable names');?></span>
+									<span data-t="txt" class='evo_lang_export_btn evopad5 evoHbgclg10 evocurp'><?php _e('Export using text strings');?></span>
+								</span>
+							</button>
 						</div>	
 					</div>
 
 					
-					<div class='evodfx'>
-						<div class='evolang_translatable_strings_list evomarr15'>
+					<div class='evodfx evofxww'>
+						<div class='evolang_translatable_strings_list ' style="    height: calc(80vh);flex-basis: 60%;">
 
 						<?php
 							echo $this->interpret_array( apply_filters('eventon_settings_lang_tab_content',$this->language_variables_array()) );
@@ -77,8 +111,8 @@ class evo_settings_lang extends EVO_Lang_Settings{
 
 						</div>
 
-						<div class='evolang_translate_section'>
-							<div class='evopad20 evobr20' style='background-color: var(--evo_color_second);'>
+						<div class='evolang_translate_section' style="    flex-basis: 30%;">
+							<div class='evopad20' style='background-color: var(--evo_color_second);'>
 								<div class='evolang_translate_original_box evomarb10 evopadb10'>
 									<p class=''><?php _e('Original Text','eventon');?></p>
 									<p class='evolang_translate_original evofsi'>-</p>
@@ -113,38 +147,10 @@ class evo_settings_lang extends EVO_Lang_Settings{
 
 				</div>
 			</div>
-			
-			<p style='padding:0'><input type="submit" class="evo_admin_btn btn_prime evo_settings_save_btn" value="<?php _e('Save Changes','eventon') ?>" style='margin-top:15px'/></p>
 
 		</form>
 		
-		<?php
-			/**
-			 * Language Import and Exporting
-			 * @version 0.1
-			 * @added 	2.3.2
-			 */
-		?>
-		<div class="evo_lang_export" style='padding-top:10px; margin-top:30px; '>
-			<h3><?php esc_html_e('Export & Import Translations','eventon');?></h3>
-			<p><i><?php esc_html_e('NOTE: Make sure to save changes after importing. This will import/export the current selected language ONLY. Export using vars will associate text strings with field variable names whereas using text will associate them with text string for the field.','eventon');?></i></p>
-
-			
-			<div class='evo_data_upload_holder' style="position: relative;">
-				<?php 
-				EVO()->elements->print_import_box_html(array(
-					'box_id'=>'evo_language_upload',
-					'title'=>__('Upload CSV Lanague File Form'),
-					'message'=>__('NOTE: You can only upload language data as .csv file'),
-					'file_type'=>'.csv',
-				));
-				?>	
-
-				<a id='evo_lang_import' data-t='var' class='evo_data_upload_trigger evo_admin_btn btn_prime'><?php esc_html_e('Import','eventon');?></a> 
-				<a id='evo_lang_export' data-t='var' class='evo_lang_export_btn evo_admin_btn btn_prime'><?php esc_html_e('Export Using Vars','eventon');?></a>
-				<a id='evo_lang_export_txt' data-t='txt' class='evo_lang_export_btn evo_admin_btn btn_prime'><?php esc_html_e('Export Using Text','eventon');?></a>
-			</div>
-		</div>
+		
 
 		
 

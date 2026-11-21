@@ -1,7 +1,121 @@
 /**
  * EventON Settings scripts
- * @version  2.4
+ * @version  2.6
  */
+
+class EvoStorage {
+    static storageId = "eventon-settings";
+
+    static get(key) {
+        const data = localStorage.getItem(this.storageId);
+        return data ? JSON.parse(data)[key] : null;
+    }
+
+    static set(key, value) {
+        const data = localStorage.getItem(this.storageId);
+        const obj = data ? JSON.parse(data) : {};
+        obj[key] = value;
+        localStorage.setItem(this.storageId, JSON.stringify(obj));
+    }
+}
+
+
+(function($) {
+	// Module for handling settings functionality
+    const EventONSettings = {
+    	E: {
+            body: $('body'),
+            B: $('body'),
+            tabs: $('#acus_left a'),
+            forms: $('.evo_settings_box form'),
+            webhooksContainer: $('#evowhs_container'),
+            resetColorButton: $('#resetColor'),
+            arrangeBox: $('.evosetting_arrange_box'),
+            colorSelectors: $('.colorselector'),
+            imageButton: $('.ajt_choose_image'),
+            removeImageButton: $('.ajde_remove_image'),
+            multicolor: $('.row_multicolor'),
+            legend: $('.legend_icon')
+        },
+    	init() {
+    		this.bindEvents();
+    		this.handle_menuCollapse();
+    	},
+    	 // Bind all event listeners
+        bindEvents() {
+            const { E } = this;
+            E.body.on('click','.evoset_ssh_tab', (e) => this.handleSubsection_Switch(e));
+
+
+        },
+        // handle menu collapse
+        handle_menuCollapse(){
+            const $btn = $('#evosetting_trig_collapse');
+            if( this.E.body.find('.evoset_left').length == 0){
+                $btn.hide();
+                return;
+            }
+
+            
+            const $t = $('.evoset_left, .evo_diag, .evo_lang_export');
+            const $na = $('.evosetting_nav_a');
+
+            const apply = (c) => (
+                $btn.toggleClass('close', c),
+                $t.toggleClass('mini', c),
+                $na.toggleClass('evotooltipfree R', c),
+                this.handStore.set('menuCollapsed', c)
+            );
+
+            // Load & apply
+            apply(this.handStore.get('menuCollapsed') ?? false);
+
+            // Toggle on click
+            this.E.body.on('click', '#evosetting_trig_collapse', (e) => {
+                e.preventDefault();
+                apply( !$btn.hasClass('close') );
+            });
+        },
+        handleSubsection_Switch(e){
+            const { E } = this;
+            e.preventDefault();
+            const $el = $(e.currentTarget);
+
+            id = $el.data('val');
+
+            const onClass = "evobgc1 evoHcw evoclwi fillwc";
+            const offClass = "evoHbgcsecond evobgclg6";
+
+            $el.siblings('.evoset_ssh_tab').removeClass( onClass ).addClass( offClass );
+            $el.addClass( onClass ).removeClass( offClass );
+            $el.closest('.evoset_section_content').find('.evo_settings_subsection').hide();
+            $el.closest('.evoset_section_content').find('.evo_settings_subsection[data-id='+ id +']').show();
+        },
+        // handle storage
+        handStore:{
+            key: 'eventon-settings',
+            get(item) {
+                const data = localStorage.getItem(this.key);
+                return data ? JSON.parse(data)[item] : null;
+            },
+
+            set(item, value) {
+                const data = localStorage.getItem(this.key);
+                const obj = data ? JSON.parse(data) : {};
+                obj[item] = value;
+                localStorage.setItem(this.key, JSON.stringify(obj));
+            },
+
+            clear() {
+                localStorage.removeItem(this.key);
+            }
+        },
+    };
+
+	// Initialize on document ready
+    $(document).ready(() => EventONSettings.init());
+})(jQuery);
+
 jQuery(document).ready(function($){
 
 	init();

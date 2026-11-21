@@ -2,7 +2,7 @@
 /**
  * Settings Content
  * inside EVO_Settings()
- * @version 2.3
+ * @version 2.6
  */
 
 ?>
@@ -52,10 +52,12 @@ switch ($this->focus_tab):
 		?>	
 		</form>
 
-		<div class='evomart20 evopad30 evobr20 ' style="background-color: #ffe4af;">
+		<?php /*
+		<div class='evomart20 evopad30 evobr20 evomar20' style="background-color: #ffe4af;">
 			<h3 class='evomar0i'><i class='fa fa-bullhorn evomarr10'></i> EventON News</h3>
 			<p class='evomar0i evomart10i evodfx evofxdrr evofxjcsb'>We are currently working on the 2.6 version for EventON Lite! Hoping to add lot of cool features!<i>Oct 5, 2026</i></p>
 		</div>
+		*/?>
 
 		
 	

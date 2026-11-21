@@ -1,6 +1,6 @@
 /**
  * AJDE backender styles
- * @version 2.5
+ * @version 2.6
  */
 
 	
@@ -10,28 +10,28 @@
 	--evo_brad15: 15px;
 }
 
+/* overrides */
+	#screen-meta-links{display: none;}
 /* General Appearace */
 	#wpcontent{padding: 0!important}
 	.ajde_settings{
 	    margin: 0!important;padding: 20px 20px 20px 5px; position: relative;
+	    padding: 0;
 	}
-	.evo_settings_header{padding: 50px 0 0px;margin-top: -20px;    margin-left: -5px;	}
 	.evo_settings_header h2{
 		border-bottom: 1px solid #e0e0e0; margin:0;padding:20px;
 	}
+	.evo_settings_box{margin-top: 15px;margin-left: 10px; margin: 0}
 	h2.settings_m_header{
-		position: fixed;
 	    background-color: #fff;
-	    width:calc(100% - 160px);
-	    z-index: 3; top:30px; padding:10px 20px 10px;
+	    z-index: 3; top:30px; padding: 5px 12px;
 	    display: flex; align-items: center;
 	    justify-content: space-between; box-sizing: border-box;
 	}
 	.evo_set_right{    display: flex; flex-direction: row; align-items: center;}
-	.folded h2.settings_m_header{ width:calc(100% - 76px);}
+	.folded h2.settings_m_header{ width:calc(100% - 35px);right:0;}
 	.evo_settings_header div{color:#202124;}
 	.wrap .evo_settings_header .message{margin: 10px;border-radius: 10px;}
-	.evo_settings_box{margin-top:30px;margin-left: 10px; position: relative;	}
 
 	/* updated message */
 		.wrap .evo_settings_header .evo_updated{
@@ -194,19 +194,13 @@
 	.evo_diag a:hover{opacity:1}
 
 /* left menu pane */
-	#ajde_customization td, #ajde_customization{
-		margin:0; padding:0; border:none; border-spacing:0;
-		position: relative;
-	}
 	#acus_left, #acus_right{border-bottom-width: 3px;}
 	#acus_left{
 		min-height:auto;
 		border-bottom:none;
 		border-right:none;
-		width:155px;
 		margin-top: 10px
 	}
-	#acus_left ul, #acus_left ul li{margin:0;padding: 0;}
 	#acus_left ul a{cursor:pointer}
 
 	#acus_left ul .level2 a{background-color: #e3e2e2;border-bottom:1px solid #b7b7b7;	}
@@ -216,7 +210,8 @@
 	#acus_left ul a i.fa,
 	#acus_left ul a i.fab,
 	#acus_left ul a i.fas,
-	#acus_left ul a i.far
+	#acus_left ul a i.far,
+	#acus_left ul a svg
 	{
 		position: absolute;left: 10px;font-size: 18px;
 	}
@@ -229,37 +224,33 @@
 		margin-top: 3px;
 	}
 	#acus_left ul a.focused{
-		    color: var(--evo_color_prime);font-weight: bold;
-		margin-left:-1px;
+		color:var(--evo_color_prime); font-weight: bold;
+		background-color: #e5f6fe;
 	}
 	#acus_left ul a, #acus_left ul p{
-		    color: var(--evo_color_1);
-	    display: block;
-	    text-decoration: none;
-	    padding: 12px;
-	    margin: 0;
-	    font-size: 13px;
-	    line-height: 130%;
-	    outline: none;		
+		color:var(--evo_color_1);
+		display:block; text-decoration:none;
+		padding:12px;
+		margin:0;
+		font-size:13px;line-height:130%;
+		outline:none;		
 	}
-	#acus_left ul a{
-		position: relative;
+	#acus_left ul a{    position: relative;
 	    padding-left: 40px;
-	    margin-right: 10px;
+	    margin-right: 10px;margin-left: 10px;
 	    border-radius: 10px;
 	}
-	#acus_left ul a:hover{
-		background-color: var(--evocg5);outline: none;
-	}
+	.mini #acus_left ul a{    padding-left: 25px;}
+	#acus_left ul a:hover{background-color: var(--evocg5);outline:none;	}
 	#acus_left ul p{font-style:italic; font-family:georgia; color:#aeaeae}
 	#acus_left ul a.ny_subfield{background-color:#fdfdfd}
 	#acus_left ul a.ny_afterfield{background-color:transparent; color:#fff; border-bottom:1px solid #a6a6a6}
-	#ajde_customization td.evo_settings_right{	
-		background-color: #fff;
-	    position: relative;
-	    min-height: 900px;border-radius: 15px;
-	}
 
+/* subsection with field headers @5.1 */
+	.evoset_subsection_header a.evoset_ssh_tab{}
+	.evoset_subsection_body .acus_subheader{display: none;}
+	.evoset_subsection_body .evo_settings_subsection{display: none;}
+	.evoset_subsection_body .evo_settings_subsection:first-child{display: block;}
 /* subsection */
 	.evo_settings_subsection .evo_in{
 		padding: 20px;
@@ -304,45 +295,20 @@
 	    box-sizing: inherit;
 	}
 	
-/* collpase menu button */
-	.ajde_settings.mini .evo_lang_export	{margin-left: 45px;}
-	.backender_left .ajde-collapse-menu span, .backender_left .ajde-collapse-menu #collapse-button div:after{
-		color: #a8a8a8;
+/* collpase menu button */	
+	.evoset_left.mini .ajde-collapse-menu span{display:none;}
+	.evoset_left.mini{width:70px;	}
+	.evoset_left.mini #acus_left ul a{
+		text-indent:-9999px;
+		width: 0;margin-left: 13px;
 	}
-	.backender_left .ajde-collapse-menu:hover span, .backender_left .ajde-collapse-menu:hover #collapse-button div:after{
-		color: #dfa872;
-	}
-	.backender_left .ajde-collapse-menu{ cursor: pointer;}
-	.backender_left #collapse-button .collapse-button-icon{
-		padding:0;
-		display: inline-block;
-	}
-	.backender_left #collapse-button .collapse-button-label{display: block;}
-	.backender_left.mini #collapse-button .collapse-button-label{display: none;}
-	.backender_left.mini  #collapse-button .collapse-button-icon:after{
-		-ms-transform: rotate(180deg);
-		-webkit-transform: rotate(180deg);
-		transform: rotate(180deg);
-	}
-	.backender_left #collapse-button .collapse-button-icon:after{
-		-ms-transform: rotate(0deg);
-		-webkit-transform: rotate(0deg);
-		transform: rotate(0deg);
-	}	
-	.backender_left{width:295px;}
-	.backender_left.mini .ajde-collapse-menu span{display:none;}
-	.backender_left.mini #acus_left{width:45px}
-	.backender_left.mini{width:70px;	}
-	.backender_left.mini #acus_left ul a{
-		text-indent:-9999px;padding: 12px 18px;
-		width: 0;
-	}
-	.backender_left.mini #acus_left ul a i.fa{
+	.evoset_left.mini #acus_left ul a i.fa{
 		margin-right: 5px;
 	  	position: absolute;
 	  	left: 8px; width: 20px; text-align: center;
 	  	text-indent: 0;
 	}
+
 
 /* notice field */
 	.ajdes_notice{
@@ -353,7 +319,7 @@
 /* hidden yes no section */
 	.customization_right_in .backender_yn_sec{border-top: none;}
 	.backender_yn_sec .evosettings_field_child{
-		background-color: #f2f2f2; border-radius: 10px;
+		background-color: #f9f9f9; border-radius: 10px;
 		margin: 0;padding: 10px 15px;
 	}
 	.backender_yn_sec .backender_yn_sec{background-color: #c6c6c6; border-radius: 10px;}
@@ -772,13 +738,13 @@
 /* responsive */	
 	
 	@media only screen and (max-width: 960px){
-		h2.settings_m_header{width: calc(100% - 35px );}
 		#acus_left ul a i.fa{
 			margin-right: 5px;
 		    position: absolute;
 		    left: 8px;
 		    text-indent: 0;
 		}
+		.evoset_left{width:70px;}
 
 		.ajde-collapse-menu{display: none;}
 		.ajde_diag{padding-left:46px ;}
@@ -788,7 +754,7 @@
 		.backender_left.mini{width: 295px;}
 		#acus_left ul a{
 			text-indent:-9999px;
-			width:25px;
+			width:25px;        padding-left: 0;
 		}
 
 		.backender_left #collapse-button .collapse-button-label{display: none;}

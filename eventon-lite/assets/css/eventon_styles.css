@@ -1,6 +1,6 @@
 /**
  * Primary Styles for EventON Calendar Front-end
- * @version 2.5
+ * @version 2.6
  */
 
 /* ROOT */
@@ -232,29 +232,32 @@
 	/* flex & display */
 		.dfx, .evodfx{display: -webkit-flex;display: -moz-flex;display: -ms-flex;display: -o-flex;display: flex;}
 		.dfxi, .evodfxi{display: flex!important;}
+		.difx, .evodifx{display: inline-flex;}
+		.difxi, .evodifxi{display: inline-flex!important;}
 		.fx_wrap, .fww{flex-wrap: wrap;}
 		.dtb{display:table;width: 100%;border-collapse: collapse;}
 		.dtbr{display:table-row;}
 		.dtbc{display:table-cell;position: relative;}
-		.evogap5{gap:5px;}.evogap10{gap:10px;}.evogap15{gap:15px;}.evogap20{gap: 20px;}
-		.fx_jc_c, .jcc, .evo_fx_jc_c, .evofx_jc_c{-ms-flex-pack:center;justify-content:center;}
-		.fx_jc_sb, .evofx_jc_sb{-ms-flex-pack:space-between;justify-content:space-between;}
-		.fx_jc_se,.evofx_jc_se{-ms-flex-pack:space-evenly;justify-content:space-evenly;}
-		.fx_jc_sa,.evofx_jc_sa{-ms-flex-pack:space-around;justify-content:space-around;}
-		.fx_jc_fe,.evofx_jc_fe{-ms-flex-pack:flex-end;justify-content:flex-end;}
-		.fx_jc_fs,.evofx_jc_fs{-ms-flex-pack:flex-start;justify-content:flex-start;}
-		.fx_ai_c, .aic, .evo_fx_ai_c, .evofx_ai_c{align-items:center;}
-		.fx_ai_fe,.evofx_ai_fe{align-items:flex-end;}
-		.fx_ai_fs, .evofx_ai_fs{align-items:flex-start;}
-		.fx_dr_c, .evofx_dr_c{flex-direction:column;}
-		.fx_dr_cr, .evofx_dr_cr{flex-direction:column-reverse;}
-		.fx_dr_r, .evofx_dr_r{flex-direction:row;}
-		.fx_dr_rr, .evofx_dr_rr{flex-direction:row-reverse;}
-		.evofx_ww{flex-wrap: wrap;}
+		.evogap5{gap:5px;}.evogap10{gap:10px;}.evogap15{gap:15px;}.evogap20{gap:20px;}.evogap30{gap:30px;}.evogap40{gap:40px;}
+		.fx_jc_c, .jcc, .evo_fx_jc_c, .evofx_jc_c, .evofxjcc{-ms-flex-pack:center;justify-content:center;}
+		.fx_jc_sb, .evofx_jc_sb, .evofxjcsb{-ms-flex-pack:space-between;justify-content:space-between;}
+		.fx_jc_se, .evofxjcse{-ms-flex-pack:space-evenly;justify-content:space-evenly;}
+		.fx_jc_sa, .evofxjcsa{-ms-flex-pack:space-around;justify-content:space-around;}
+		.fx_jc_fe, .evofxjcfe{-ms-flex-pack:flex-end;justify-content:flex-end;}
+		.fx_jc_fs, .evofxjcfs{-ms-flex-pack:flex-start;justify-content:flex-start;}
+		.fx_ai_c, .aic, .evo_fx_ai_c, .evofx_ai_c, .evofxaic{align-items:center;}
+		.fx_ai_fe,.evofx_ai_fe, .evofxaife{align-items:flex-end;}
+		.fx_ai_fs, .evofx_ai_fs, .evofxaifs{align-items:flex-start;}.evofxaifsi{align-items:flex-start!important;}
+		.fx_dr_c, .evofx_dr_c, .evofxdrc{flex-direction:column;}
+		.fx_dr_cr, .evofx_dr_cr, .evofxdrcr{flex-direction:column-reverse;}
+		.fx_dr_r, .evofx_dr_r, .evofxdrr{flex-direction:row;}
+		.fx_dr_rr, .evofx_dr_rr, .evofxdrrr{flex-direction:row-reverse;}
+		.evofx_ww, .evofxww{flex-wrap: wrap;}
 		.fx_b_50, .evofx_b_50{flex-basis: 50%}
-		.fx_1_1, .evofx_1_1, .evofx_1{flex:1 1 auto;}
+		.fx_1_1, .evofx_1_1, .evofx_1, .evofx1{flex:1 1;}.evofx_110, .evofx110{flex;1}.evofx_100, .evofx100{flex:1 0 0%;}.evofx_10a, .evofx10a{flex:1 0 auto;}.evofx00a{flex: 0 0 auto;}
+		.evofx1{flex:1}
 		.fx_g1, .evo_fx_g1, .evofx_g1{flex-grow:1;}
-		.dn, .evo_dn, .evodn{display:none}
+		.dn, .evo_dn, .evodn{display:none} .evodni{display: none!important;}
 		.db, .evo_db, .evodb{display:block}
 		.dib, .evo_dib, .evodib{display:inline-block}
 	/* hover effects */
@@ -473,12 +476,12 @@
 		.evopopclose, .evolbclose{font-family: var(--evo_font_2)}
 
 /* font awesome icon override for backword compatibility */
-	.evcal_evdata_row .evcal_evdata_icons i, .evcal_evdata_row .evcal_evdata_custometa_icons i,
-	.eventon_list_event .fa, .evo_lightbox .fa, .evo_tax_details .fa
-	{
+	.evcal_evdata_row .evcal_evdata_icons i, .evcal_evdata_row .evcal_evdata_custometa_icons i, 
+	.eventon_list_event .fa, .evo_lightbox .fa{
 		 font-family: 'evo_FontAwesome','evo_FontAwesomeB' !important; 
+		 font-size: 18px;
+		 font-weight: bold!important;
 	}
-	
 /** eventON Button **/
 	.ajde_evcal_calendar .eventon_list_event .event_description .evcal_btn, 
 	.evo_lightbox .evcal_btn, body .evcal_btn,
@@ -3176,6 +3179,8 @@
 		color: var(--evo_ett_color)
 	}
 
+	.ajde_evcal_calendar.esty_0 .desc_trig{border-top: none;border-right: none;}
+
 /* TILE events STYLE */		
 	
 	/* Clean ett */
@@ -3835,7 +3840,7 @@
 	}
 	
 	.EVOSR_section input:hover, .EVOSR_section input:focus,.EVOSR_section input:active, 
-	.evo_search_bar input:hover {border:2px solid #c5c5c5;outline:none;}
+	.evo_search_bar input:hover {outline:none;}
 	.EVOSR_section a.evo_do_search, a.evosr_search_btn, a.evosr_search_clear_btn{
 		position: absolute;
 		right: 0px;top: 0px;

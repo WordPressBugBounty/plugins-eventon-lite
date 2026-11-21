@@ -1,7 +1,7 @@
 <?php
 /**
  * Event Class for one event
- * @version 2.5.6
+ * @version 2.6
  */
 
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
@@ -1402,57 +1402,8 @@ class EVO_Event extends EVO_Data_Store{
 		}
 	// event taxonomy data / @4.2 / U Lite 2.0
 		function get_taxonomy_data($tax, $load_meta_data = true, $term_id = false){
-			
-			// get terms
-			$terms = apply_filters('evodata_taxonomy_terms', wp_get_post_terms($this->ID, $tax), $tax, $term_id, $this );
-			
-			if ( $terms && ! is_wp_error( $terms ) ){
-				$R = array();
-
-				if( $load_meta_data){
-					$meta_key_array = $this->get_taxonomy_meta_array( $tax );
-				}
-
-				$count = 1;
-				foreach($terms as $term){
-
-					if( $term_id && $term->term_id != $term_id ) continue; 
-
-					$R[ $tax ][ $term->term_id ] = $term;
-
-					// if meta data key exists
-					if( $meta_key_array && count($meta_key_array)>0){
-						$term_meta = evo_get_term_meta( $tax, (int)($term->term_id) );
-
-						foreach( $meta_key_array as $I=>$key){
-							$K = is_integer($I)? $key: $I;				
-							$R[ $tax ][ $term->term_id ]->$K = 
-								(empty($term_meta[$key]))? '': 
-								$this->_process_social_share_links( $K, $term_meta[$key]);
-						}
-					}
-
-					// append secondary description to main description
-					if( !empty( $R[ $tax ][ $term->term_id ]->description2 )){
-						$R[ $tax ][ $term->term_id ]->description .= '<div class="evo_sd evomart5">'. $R[ $tax ][ $term->term_id ]->description2 .'</div>';
-					}
-
-					// pass link 
-					$R[ $tax ][ $term->term_id ]->link = get_term_link( $term , $tax);
-
-					// return one tax data 
-					if( $count == 1 && in_array($tax, array('event_organizer', 'event_location'))){
-						return array( $tax=> $R[ $tax ][ $term->term_id ]) ;
-					}
-
-					$count ++;
-				}				
-				return $R;			
-
-			}else{
-				return false;
-			}
-
+			$TAX = new EVO_Tax( $this );
+			return $TAX->get_taxonomy_data(  $tax, $term_id,$this->ID, $load_meta_data );	
 		}
 		function get_taxonomy_meta_array($tax){
 			$meta_data = array();

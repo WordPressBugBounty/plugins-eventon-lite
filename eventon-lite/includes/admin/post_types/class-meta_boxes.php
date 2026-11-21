@@ -5,7 +5,7 @@
  * @author 		AJDE
  * @category 	Admin
  * @package 	EventON/Admin/ajde_events
- * @version     2.5
+ * @version     2.6
  */
 
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
@@ -44,14 +44,14 @@ class evo_event_metaboxes{
 			$evcal_opt1= get_option('evcal_options_evcal_1');
 
 			// ajde_events meta boxes
-			add_meta_box('ajdeevcal_mb1', esc_html__('Event Details','eventon'), array($this,'ajde_evcal_show_box'),'ajde_events', 'normal', 'high');
+			add_meta_box('ajdeevcal_mb1', esc_html__('Main Event Details','eventon'), array($this,'ajde_evcal_show_box'),'ajde_events', 'normal', 'high');
 
 			add_meta_box('ajdeevcal_mb1_cmf', esc_html__('Event Custom Meta Fields','eventon'), array($this,'ajde_evcal_show_box_cmf'),'ajde_events', 'normal', 'high');		
 
-			add_meta_box('ajdeevcal_mb3jd',esc_html__('Event Options','eventon'), 
+			add_meta_box('ajdeevcal_mb3jd',esc_html__('Options','eventon'), 
 				array($this,'meta_box_event_options'),'ajde_events', 'side', 'low');
 			
-			add_meta_box('ajdeevcal_mb2',esc_html__('Event Color','eventon'), 
+			add_meta_box('ajdeevcal_mb2',esc_html__('Color','eventon'), 
 				array($this,'meta_box_event_color'),'ajde_events', 'side', 'core');
 			
 			
@@ -161,32 +161,9 @@ class evo_event_metaboxes{
 					'slug'=>'ev_timedate'
 				),
 				array(
-					'id'=>'ev_otherdata',
-					'name'=>__('Other Data','eventon'),
-					'variation'=>'customfield',	
-					'hiddenVal'=>'',	
-					'iconURL'=>'fa-pencil',
-					'iconPOS'=>'',
-					'type'=>'code',
-					'content'=>'',
-					'slug'=>'ev_otherdata'
-				),
-				array(
-					'id'=>'ev_virtual',
-					'name'=>esc_html__('Virtual Event','eventon'),	
-					'iconURL'=>'fa-globe','variation'=>'customfield','iconPOS'=>'',
-					'type'=>'code','slug'=>'ev_virtual',
-				),
-				array(
-					'id'=>'ev_health',
-					'name'=>esc_html__('Health Guide','eventon'),	
-					'iconURL'=>'fa-heartbeat','variation'=>'customfield','iconPOS'=>'',
-					'type'=>'code','slug'=>'ev_health',
-				),
-				array(
 					'id'=>'ev_location',
 					'name'=>esc_html__('Location','eventon'),	
-					'iconURL'=>'fa-map-marker','variation'=>'customfield','iconPOS'=>'',
+					'iconURL'=>'fa-location-dot','variation'=>'customfield','iconPOS'=>'',
 					'type'=>'code',
 					'slug'=>'ev_location',
 				),
@@ -198,7 +175,14 @@ class evo_event_metaboxes{
 					'type'=>'code',
 					'content'=>'',
 					'slug'=>'ev_organizer'
-				),array(
+				),
+				array(
+					'id'=>'ev_virtual',
+					'name'=>esc_html__('Virtual Event','eventon'),	
+					'iconURL'=>'fa-globe','variation'=>'customfield','iconPOS'=>'',
+					'type'=>'code','slug'=>'ev_virtual',
+				),
+				array(
 					'id'=>'ev_uint',
 					'name'=>__('Event Click Interaction','eventon'),	
 					'hiddenVal'=>'',	
@@ -207,16 +191,26 @@ class evo_event_metaboxes{
 					'content'=>'',
 					'slug'=>'ev_uint',
 					'guide'=>esc_html__('This define how you want the events to expand following a click on the eventTop by a user','eventon')
-				),array(
-					'id'=>'ev_learnmore',
-					'name'=>esc_html__('Learn more','eventon'),	
+				),
+				array(
+					'id'=>'ev_otherdata',
+					'name'=>__('Other Data','eventon'),
+					'variation'=>'customfield',	
 					'hiddenVal'=>'',	
-					'iconURL'=>'fa-random','variation'=>'customfield','iconPOS'=>'',
+					'iconURL'=>'fa-pencil',
+					'iconPOS'=>'',
 					'type'=>'code',
 					'content'=>'',
-					'slug'=>'ev_learnmore',
-					'guide'=>esc_html__('This will create a learn more link in the event card. Make sure your links start with http://','eventon')
-				),array(
+					'slug'=>'ev_otherdata'
+				),
+				
+				array(
+					'id'=>'ev_health',
+					'name'=>esc_html__('Health Guide','eventon'),	
+					'iconURL'=>'fa-heartbeat','variation'=>'customfield','iconPOS'=>'',
+					'type'=>'code','slug'=>'ev_health',
+				),
+				array(
 					'id'=>'ev_releated',
 					'name'=>esc_html__('Related Events','eventon'),	
 					'hiddenVal'=>'',	
@@ -234,7 +228,7 @@ class evo_event_metaboxes{
 					'content'=>'',
 					'slug'=>'ev_seo',
 				)
-			));
+			), $EVENT);
 
 			$main = '';
 			$side_menu = '';
@@ -254,8 +248,10 @@ class evo_event_metaboxes{
 
 				$closed = '';
 
+				$icon = "<i class='fa {$mBOX['iconURL']} evomarr10 evofz16i' style='min-width:20px;'></i>";
+
 				// construct side menu				
-				$side_menu .= "<a class='evo_settings_section_trig evoff_2 evocl1 evopad10 evoHcp evocurp ".($index == 1? 'evoclp':'') ."' data-id='{$mBOX['id']}'><i class='fa {$mBOX['iconURL']} evomarr10 evofz16i'></i><span>{$mBOX['name']}</span></a>";
+				$side_menu .= "<a class='evo_settings_section_trig evoff_2 evocl1 evopad10 evoHbgcg5 evobr10 evocurp ".($index == 1? 'evoclp':'') ." evodfx evofxdrr evofxaic' data-id='{$mBOX['id']}' data-d='{$mBOX['name']}'><span class='iconB'>{$icon}</span><span class='boxNM'>{$mBOX['name']}</span></a>";
 				
 				
 				?>
@@ -267,6 +263,7 @@ class evo_event_metaboxes{
 					<?php
 
 					$main .= ob_get_clean();
+
 
 					if(!empty($mBOX['content'])){
 						echo $mBOX['content'];
@@ -369,6 +366,8 @@ class evo_event_metaboxes{
 						$main .= ob_get_clean();
 					}
 					ob_start();
+
+					do_action('evo_event_main_boxes', $mBOX, $EVENT);
 					?>	
 					</div><!-- evomb_section -->			
 				</div>
@@ -411,13 +410,13 @@ class evo_event_metaboxes{
 			$main .= ob_get_clean();
 
 			$output = "
-			<div id='evo_mb' class='eventon_mb evo_main_settings'>
-			<div class='evo_event_main_settings_in snav evodfx evofxdrr'>
+			<div id='evo_mb' data-eid='{$p_id}' class='eventon_mb evo_main_settings'>
+			<div class='evo_event_main_settings_in snav evodfx evofxdrr evogap10'>
 				<div class='evo_event_settings_nav evodfx evofxdrc evofx_00a'>{$side_menu}
-					<div class='evo_event_snav_close ajde-collapse-menu' id='collapse-button'>
-						<span class='collapse-button-icon'></span>
-						<span class='collapse-button-label' style='font-size:12px;'>". __('Collapse Menu','eventon') ."</span>
-					</div>
+				<div class='evo_event_snav_close ajde-collapse-menu' id='collapse-button'>
+					<span class='collapse-button-icon'></span>
+					<span class='collapse-button-label' style='font-size:12px;'>". __('Collapse Menu','eventon') ."</span>
+				</div>
 				</div>
 				{$main}
 			</div>
@@ -716,90 +715,12 @@ class evo_event_metaboxes{
 				
 		}
 
-	// Process metabox content
-	// @since 4.2.3 @updated 2.5
-		public function process_content($array){
-			$output = '';
-
-			$visibility_types = array(
-				'all'=>		esc_html__('Everyone','eventon'),
-				'admin'=>	esc_html__('Admin Only','eventon'),
-				'loggedin'=>esc_html__('Loggedin Users Only','eventon')
-			);
-
-			$side_menu = '';
-			$is_main = !empty($load_type) && $load_type == 'main';
-			$is_main = isset( $_POST['from'] ) && $_POST['from'] == 'reloadbox' ? true: $is_main;
-
-			ob_start();
-
-			echo "<div class='evo_event_main_settings_body evobr15 evofx_110'>";
-			$index = 1;
-
-			foreach($array as $mBOX):
-
-				if( empty($mBOX['content'])) continue;
-
-				$closed = isset($mBOX['close']) && $mBOX['close'] ? 'closed' : '';
-
-				// construct side menu				
-				$side_menu .= "<a class='evo_settings_section_trig evoff_2 evocl1 evopad10 evoHcp evocurp ".($index == 1? 'evoclp':'') ."' data-id='{$mBOX['id']}'><i class='fa {$mBOX['iconURL']} evomarr10 evofz16i'></i><span>{$mBOX['name']}</span></a>";
-
-				?>
-				<div class='evomb_section <?php echo $mBOX['id'];?> evo_borderb evofxdrc evoh100p <?php echo $is_main ? ( $index == 1 ? 'evodfx':'evodn' ) :'';?>' id='<?php echo $mBOX['id'];?>' style=''>			
-					<?php 
-					$this->event_metabox_parts_header( $mBOX , $is_main );		
-					?>
-					<div class='evomb_body evofx_10a <?php echo $closed;?>' box_id='<?php echo $mBOX['id'];?>'>
-						<?php	 echo $mBOX['content'];?>
-					</div>
-
-					<?php // next item 
-					$next = $array[$i + 1] ?? null;
-					$prev = $array[$i - 1] ?? null;
-					if( $is_main):
-					?>
-						<div class='evomb_foot evodfx evofxdrr <?php echo $prev? 'evofxjcsb':'evofxjcfe';?> evopadb10 evopadr10 evopadl10'>
-							<?php if($prev):?>
-								<button class='evo_btn grey evoelmbtn evo_eventedit_next_trig evogap10 evoHKx-5' data-id='<?php echo $prev['id'];?>'><i class='fa fa-arrow-left evomarr10 evokid evotrans'></i><?php echo __('Previous:'). ' '. $prev['name'];?></button>
-							<?php endif;?>
-							<?php if( $next):?>
-								<button class='evo_btn grey evoelmbtn evo_eventedit_next_trig evogap10 evoHKx5' data-id='<?php echo $next['id'];?>'><?php echo __('Next:'). ' '. $next['name'];?><i class='fa fa-arrow-right evomarl10 evokid evotrans'></i></button>
-							<?php endif;?>
-						</div>
-					<?php endif;?>
-				</div>
-				<?php 
-				
-			$index++;
-			endforeach;
-
-			echo "</div>";
-
-			$main_content = ob_get_clean();
-
-			if( !$is_main )	return $main_content;
-
-			$output = "
-			<div class='evo_event_main_settings_in ".( $is_main? 'snav':'') ." evodfx evofxdrr'>
-				<div class='evo_event_settings_nav evodfx evofxdrc evofx_00a'>{$side_menu}
-				<div class='evo_event_snav_close ajde-collapse-menu' id='collapse-button'>
-					<span class='collapse-button-icon'></span>
-					<span class='collapse-button-label' style='font-size:12px;'>". __('Collapse Menu','eventon') ."</span>
-				</div>
-				</div>
-				{$main_content}
-			</div>
-			";
-
-			return $output;
-		}
-
 		public function event_metabox_parts_header(  $data_array , $is_main = ''){
 
 			extract( array_merge(array(
 				'variation' => '',
 				'iconURL'=> '',
+				'svg'=> '',
 				'guide'=> '',
 				'hiddenVal'=> '',
 				'visibility_type'=> '',
@@ -808,6 +729,8 @@ class evo_event_metaboxes{
 				'name'=> '',
 			),$data_array));
 
+			$icon = "<i class='fa {$iconURL} evofz18i evodb'></i>";
+			if( $svg ) $icon = $svg;
 
 			$closed = !empty($close) && $close ? 'closed' : '';
 			$icon_class = (!empty($iconPOS))? 'evIcons':'evII';
@@ -823,12 +746,11 @@ class evo_event_metaboxes{
 					
 			$name = !empty($name_full)? $name_full: $name;
 
-			ob_start();
 			?>
 			<div class='evomb_header evopad5 evoposr evoboxcb evodfx evofx_dr_r evofx_ai_c evogap10 <?php echo $closed;?> <?php echo $is_main? 'snav':'';?>'>
 				<?php // custom field with icons
 					if(!empty($variation) && $variation	=='customfield'):?>	
-					<span class='evomb_icon evofz18 <?php echo $icon_class;?>'><i class='fa <?php echo !empty($iconURL)? $iconURL: ''; ?>'></i></span>
+					<span class='evomb_icon evofz18 <?php echo $icon_class;?>' style='max-height: 20px;'><?= $icon;?></span>
 					
 				<?php else:	?>
 					<span class='evomb_icon evofz18 <?php echo $icon_class;?>' style='<?php echo $icon_style?>'></span>
@@ -836,7 +758,6 @@ class evo_event_metaboxes{
 				<p class='evomb_header_label evomar0i'><?php echo !empty($name)? $name: '';?><?php echo $hiddenVal;?><?php echo $guide;?><?php echo $visibility_type;?></p>
 			</div>
 			<?php 
-			return ob_get_clean();
 		}
 
 }

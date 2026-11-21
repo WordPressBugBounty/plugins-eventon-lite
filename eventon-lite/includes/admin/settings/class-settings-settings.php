@@ -1,7 +1,7 @@
 <?php
 /**
   * evo settings class
-  * @version 2.5.1
+  * @version 2.6
   */
 class evo_settings_settings{
 	
@@ -10,6 +10,8 @@ class evo_settings_settings{
 	public function __construct($evcal_opt)	{		
 		$this->evcal_opt = $evcal_opt;
 	}
+
+	
 
 	public function content(){
 
@@ -607,45 +609,8 @@ class evo_settings_settings{
 				'name'=>__('Third Party API Support for Event Calendar','eventon'),
 				'tab_name'=>__('Third Party APIs','eventon'),
 				'icon'=>'plug',
-				'fields'=> apply_filters('eventon_settings_3rdparty', array(
-					// paypal
-					array('type'=>'sub_section_open','name'=>__('Paypal','eventon')),
-					array('id'=>'evcal_paypal_pay','type'=>'yesno','name'=>__('Enable PayPal event ticket payments','eventon'),'afterstatement'=>'evcal_paypal_pay', 'legend'=>'This will allow you to add a paypal direct link to each event that will allow visitors to pay for event via paypal.'),
-					array('id'=>'evcal_paypal_pay','type'=>'begin_afterstatement'),
-					array('id'=>'evcal_pp_email','type'=>'text','name'=>__('Your paypal email address to receive payments','eventon')),				
-					array('id'=>'evcal_pp_cur','type'=>'dropdown','name'=>__('Select your currency','eventon'), 'options'=> array(
-							'AUD'=>'Australian Dollar',
-							'BRL'=>'Brazilian Real',
-							'CAD'=>'Canadian Dollar',
-							'CZK'=>'Czech Koruna',
-							'DKK'=>'Danish Krone',
-							'EUR'=>'Euro',
-							'HKD'=>'Hong Kong Dollar',
-							'HUF'=>'Hungarian Forint',
-							'ILS'=>'Israeli New Sheqel',
-							'JPY'=>'Japanese Yen',
-							'MYR'=>'Malaysian Ringgit',
-							'MXN'=>'Mexican Peso',
-							'NOK'=>'Norwegian Krone',
-							'NZD'=>'New Zealand Dollar',
-							'PHP'=>'Philippine Peso',
-							'PLN'=>'Polish Zloty',
-							'GBP'=>'Pound Sterling',
-							'RUB'=>'Russian Ruble',
-							'SGD'=>'Singapore Dollar',
-							'SEK'=>'Swedish Krona',
-							'CHF'=>'Swiss Franc',
-							'TWD'=>'Taiwan New Dollar',
-							'THB'=>'Thai Baht',
-							'TRY'=>'Turkish Lira',
-							'USD'=>'U.S. Dollar',
-						),
-						'legend'=> __('PayPal Currently supports 25 currencies','eventon') 
-					),				
-					array('id'=>'evcal_paypal_pay','type'=>'end_afterstatement'),
-
-					array('type'=>'sub_section_close'),
-				))
+				'fields'=> apply_filters('eventon_settings_3rdparty', []),
+				'field_headers'=> apply_filters('eventon_settings_3rdparty_headers', []),
 			),
 
 				array(
@@ -683,6 +648,7 @@ class evo_settings_settings{
 		)
 		);	
 	}
+
 
 	// single events
 		function single_events(){
@@ -1134,9 +1100,17 @@ class evo_settings_settings{
 						'legend'=> __('This will activate additional event meta field.','eventon'),
 						'afterstatement'=>'evcal_af_'.$num.''),
 					array('id'=>'evcal_af_'.$num,'type'=>'begin_afterstatement'),
-					array('id'=>'evcal_ec_f'.$num.'a1','type'=>'text','name'=>__('Field Name*','eventon')),
+
+					array('id'=>'evcal_ec_f'.$num.'a1','type'=>'text','name'=>__('Field Name*','eventon'),
+						'nesting_start'=> '002',
+						'row_class'=> 'evofxb80 evofxsh0 evofx_g1'
+					),
+					array('id'=>'evcal__fai_00c'.$num.'','type'=>'icon','name'=>__('Icon','eventon'),'default'=>'fa-asterisk', 
+						'nesting_end'=> true,
+						'row_class'=> 'evofxdrci evomarl10 evofxaifsi ',
+						'field_class'=> 'evomar0i',
+					),
 					array('id'=>'evcal_ec_f'.$num.'a2','type'=>'dropdown','name'=>__('Content Type','eventon'), 'options'=>$__additions_009_1),
-					array('id'=>'evcal__fai_00c'.$num.'','type'=>'icon','name'=>__('Icon','eventon'),'default'=>'fa-asterisk'),
 					array('id'=>'evcal_ec_f'.$num.'a3','type'=>'yesno','name'=>__('Hide this field from front-end calendar','eventon')),
 					array('id'=>'evcal_ec_f'.$num.'a4','type'=>'dropdown','name'=>__('Visibility Type','eventon'), 
 						'options'=>array('all'=>'Everyone','admin'=>'Admin Only','loggedin'=>'Logged-in Users Only')

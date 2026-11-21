@@ -1,7 +1,7 @@
 <?php
 /*
  * EventON Taxonomy Editor
- * @version 2.5.8
+ * @version 2.6
  */
 
 class EVO_Taxonomies_editor{
@@ -82,27 +82,31 @@ public function editor_ajax_calls(){
 
 			echo "<p>". esc_html__('Select a term from the below list.','eventon') . "</p>";
 
-			// multiple tax select option
-				?><select class='field' name='event_tax_termid'><?php
+			$is_singular_term = in_array( $post_data['tax'], $this->get_single_select_tax_array() );
 
-			// saved term ids
-				$saved_term_ids = array();
-				if( !empty($post_data['term_id'])){
-					$saved_term_ids = explode(',', $post_data['term_id']);
-				}
+			$options = [];
+			foreach ( $terms as $term ) {
+				if( empty($term->name)) continue;
+				$options[ $term->term_id ] = $term->name;	
+			}
 
-			// for each term
-				foreach ( $terms as $term ) {
+			$saved_term_ids = !empty($post_data['term_id']) 
+		    ? array_map('intval', explode(',', $post_data['term_id'])) 
+		    : [];
 
-					if( empty($term->name)) continue;
+			    echo EVO()->elements->get_element([
+					'id'=> 'event_tax_termid',
+					'type'=> 'dropdownS2',
+					//'name'=> __('Select a term from the below list.','eventon'),
+					'options'=> $options,
+					'value'=> $saved_term_ids,
+					'tooltip'=> __('Select a term from the list','eventon'),
+					'tooltip_position'=> 'L',
+					'value_2'=> ( !$is_singular_term ? 'multi':'' ),
+					'default' => __('Select an item from the list','eventon'),
+				]); 
 
-					$selected = in_array($term->term_id, $saved_term_ids)? 'selected="selected"':'';
-
-					?><option <?php echo esc_attr( $selected );?> value="<?php echo esc_attr( $term->term_id );?>"><?php echo esc_html( $term->name );?></option><?php
-				}
-			?></select>
-
-			<?php 
+			
 				$btn_data = array(
 					'd'=> array(						
 						'uid'=> 'evo_save_term_list_item',
@@ -150,13 +154,26 @@ public function editor_ajax_calls(){
 			case 'list':
 				if(!empty($post_data['event_tax_termid'])){
 					$event_id = (int)$post_data['event_id'];
-
-					// selected terms filtering
-					if( is_array($post_data['event_tax_termid'])){
-						$selected_terms = array_map('intval', $post_data['event_tax_termid'] );
-					}else{
-						$selected_terms = (int)$post_data['event_tax_termid'];
+					if (empty($event_id) || empty($tax)) {
+						wp_send_json(array(
+							'status'=>'bad','msg'=> __('Invalid event ID or taxonomy','eventon')
+						));	wp_die();
 					}
+
+					$term_input = $post_data['event_tax_termid'];
+				    $selected_terms = [];
+
+				    // Handle input whether it's a JSON string OR already an array
+				    if (is_string($term_input)) {
+				        $decoded_terms = json_decode($term_input, true);
+				        $selected_terms = is_array($decoded_terms) ? array_map('intval', $decoded_terms) : [(int)$decoded_terms];
+				    } elseif (is_array($term_input)) {
+				        $selected_terms = array_map('intval', $term_input);
+				    }
+
+			        // save tax term order
+			        $terms_string = implode(', ', $selected_terms);
+    				update_post_meta($event_id, '_evotax_order_' . $tax, $terms_string);
 
 					wp_set_object_terms( $event_id, $selected_terms, $tax , false);
 					$status = 'good';
@@ -168,29 +185,34 @@ public function editor_ajax_calls(){
 			case 'new':
 			case 'edit':
 				
+				// make sure name exists
 				if(!isset($post_data[ 'term_name' ])) break;
 
-				$term_name = esc_attr(stripslashes($post_data[ 'term_name' ]));
-				$term = term_exists( $term_name, $tax );
-				
-				// term already exists
-				if($term !== 0 && $term !== null){
-					$taxtermID = (int)$term['term_id'];
-				}else{
-					// create slug from term name
-						$trans = array(" "=>'-', ","=>'');
-						$term_slug= strtr($term_name, $trans);
+				$taxtermID = false;
 
-					// create wp term
-					$new_term_ = wp_insert_term( $term_name, $tax , array('slug'=>$term_slug) );
-
-					if(!is_wp_error($new_term_)){
-						$taxtermID = intval( $new_term_['term_id'] );
-					}	
+				if (isset($post_data['term_name'])) {
+				    $term_name = esc_attr(stripslashes($post_data['term_name']));
+				    $term = term_exists($term_name, $tax);
+				    
+				    if ($term !== 0 && $term !== null) {
+				        $taxtermID = (int)$term['term_id'];
+				    } else {
+				        $trans = array(" "=>'-', ","=>'');
+				        $term_slug = strtr($term_name, $trans);
+				        $new_term_ = wp_insert_term($term_name, $tax, array('slug' => $term_slug));
+				        
+				        if (!is_wp_error($new_term_)) {
+				            $taxtermID = intval($new_term_['term_id']);
+				        }
+				    }
+				} elseif (isset($post_data['term_id'])) {
+				    $term_id = intval($post_data['term_id']);
+				    if (term_exists($term_id, $tax)) {
+				        $taxtermID = $term_id;
+				    }
 				}
 
 				$fields = EVO()->taxonomies->get_event_tax_fields_array($post_data['tax'],'');
-
 				
 				// if a term ID is present
 				if($taxtermID){
@@ -198,66 +220,105 @@ public function editor_ajax_calls(){
 					$term_meta = array();
 
 					// save description
-					$term_description = isset($post_data['description'])? sanitize_text_field($post_data['description']):'';
-					$tt = wp_update_term($taxtermID, $tax, array( 'description'=>$term_description ));
+					$term_description = isset($_POST['description'])? 
+						EVO()->helper->sanitize_html($_POST['description']):'';
+
+
+					$tt = wp_update_term($taxtermID, $tax, array( 'description' => $term_description ));
 					
 					// lat and lon values saved in the form
-						if(isset($post_data['location_lon'])) $term_meta['location_lon'] = str_replace('"', "'", $post_data['location_lon']); 
-						if(isset($post_data['location_lat'])) $term_meta['location_lat'] = str_replace('"', "'", $post_data['location_lat']); 
+						if(!empty($post_data['location_lon'])) 
+							$term_meta['location_lon'] = str_replace('"', "'", $post_data['location_lon']); 
+						if(!empty($post_data['location_lat'])) 
+							$term_meta['location_lat'] = str_replace('"', "'", $post_data['location_lat']); 
 
-					foreach($fields as $key=>$value){
+					foreach($fields as $key => $value){
 						if(in_array($key, array('description', 'submit','term_name','evcal_lat','evcal_lon'))) continue;
+						
+						$field_id = $key;
+						if( isset( $value['id']) ) $field_id = $value['id'];
+						if( isset( $value['var']) ) $field_id = $value['var'];
 
-						if(isset($post_data[$value['var']])){
+						if( isset($post_data[$field_id])){
 
-							do_action('evo_tax_save_each_field',$value['var'], $post_data[$value['var']]);
+							do_action('evo_tax_save_each_field',$field_id, $post_data[$field_id]);
+
+							// save url field types secondary values
+								if( $value['type'] == 'url' && isset( $value['id2'] ) && isset( $post_data[ $value['id2']])){
+									$term_meta[ $value['id2'] ] = sanitize_text_field( $post_data[ $value['id2']] ); 
+								}
 
 							// specific to location tax
-							if($value['var']=='location_address'){
+								if($field_id=='location_address'){
+									if(isset($post_data['location_address'])){
+										$latlon = eventon_get_latlon_from_address($post_data['location_address']);
+									}
 
-								$address = sanitize_text_field( $post_data['location_address'] );
+									// longitude
+									$term_meta['location_lon'] = isset($term_meta['location_lon']) ? 
+										$term_meta['location_lon']:
+										(!empty($latlon['lng'])? floatval($latlon['lng']): null);
 
-								if(isset($post_data['location_address']))
-									$latlon = eventon_get_latlon_from_address( $address );
+									// latitude
+									$term_meta['location_lat'] = isset($term_meta['location_lat']) ? 
+										$term_meta['location_lat']:
+										(!empty($latlon['lat'])? floatval($latlon['lat']): null);
 
-								// longitude
-								$term_meta['location_lon'] = isset($term_meta['location_lon']) ? $term_meta['location_lon']:
-									(!empty($latlon['lng'])? floatval($latlon['lng']): null);
+									$term_meta['location_address' ] = (isset($post_data[ 'location_address' ]))? $post_data[ 'location_address' ]:null;
 
-								// latitude
-								$term_meta['location_lat'] = isset($term_meta['location_lat']) ? $term_meta['location_lat']:
-									(!empty($latlon['lat'])? floatval($latlon['lat']): null);
+									// Location places visibility data
+									foreach(['loc_pl_rating',
+										'loc_pl_user_ratings_total',
+										'loc_pl_website',
+										'loc_pl_reviews',
+										'loc_pl_opening_hours',
+									] as $pl_key){
+										if( isset($post_data[ $pl_key ]) ){
+											$term_meta['loc_pl_data'][$pl_key] = $post_data[ $pl_key ];
+										}										
+									}
 
-								$term_meta['location_address' ] = (isset($post_data[ 'location_address' ]))? 
-									$address :null;
+									continue;
+								}
 
-								continue;
-							}
 
-							$field_value = $post_data[ $value['var'] ];
-							$field_value = str_replace('"', "'", $field_value );
+							$field_value = $post_data[ $field_id ];
+							$field_value = !is_array($field_value) ? str_replace('"', "'", $field_value ) : $field_value;
 
 							// for secondary description
 							if( $key == 'description2' && isset( $_POST['description2'] )){
-								$field_value = wp_kses_post( $_POST['description2'] );
+								$field_value = EVO()->helper->sanitize_html( $_POST['description2'] );
 							}
 
-							$term_meta[ $value['var'] ] = $field_value; 
+							$term_meta[ $field_id ] = $field_value; 
 
 						}else{
-							$term_meta[ $value['var'] ] = ''; 
+							$term_meta[ $field_id ] = ''; 
+						}
+
+						// open new tab field
+						if( isset( $value['open_new_tab'])){
+							$opentab_key = $value['open_new_tab'];
+							if( isset( $post_data[ $opentab_key ] ) ){
+								$term_meta[ $opentab_key ] =  $post_data[ $opentab_key ];
+							}
+							
 						}
 					}
+
+					//EVO_Debug($term_meta);
 
 					// save meta values
 						evo_save_term_metas($tax, $taxtermID, $term_meta);
 
 
-					// assign term to event & replace						
-						wp_set_object_terms( $post_data['event_id'], $taxtermID, $tax , false);	
+					// assign term to event & replace
+						$append = in_array( $post_data['tax'] , $this->get_single_select_tax_array() ) ? 
+							false: true;
+						wp_set_object_terms( $post_data['event_id'], $taxtermID, $tax , $append);	
 
 					$status = 'good';
-					$content = __('Changes successfully saved!','eventon');	
+					$content = __('Changes successfully saved!','eventon');		
 				}
 
 			break;
@@ -299,7 +360,7 @@ public function editor_ajax_calls(){
 		}
 
 // META BOX CONTENT
-	function get_meta_box_content($tax, $event_id){
+	public function get_meta_box_content($tax, $event_id){
 		$event_tax_term = wp_get_post_terms($event_id, $tax);
 
 		$string_term_ids = '';
@@ -452,6 +513,10 @@ public function editor_ajax_calls(){
 	}
 
 // DATA feed
+	// return the taxonomies that only support one term value
+	private function get_single_select_tax_array(){
+		return array('event_location');
+	}
 
 	// get tax translater name
 	private function get_translated_tax_name($tax){

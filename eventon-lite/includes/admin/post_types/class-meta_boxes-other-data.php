@@ -1,16 +1,44 @@
 <?php
 /**
  * Event Edit Meta box Other Data
- * @version 4.9.2
+ * @version 2.6
  */
 
+
+	EVO()->elements->print_process_multiple_elements(
+		array(
+			array(
+				'type'=>'input',
+				'name'=> __('Event Subtitle','eventon'),
+				'field_class'=> 'evodata_subtitle',
+				'container_class'=> 'evodfx evofxdrr evogap10',
+				'id'=>'evcal_subtitle',
+				'value'=> $EVENT->get_prop('evcal_subtitle'),
+			),
+			array(
+				'type'=>'textarea',
+				'name'=> __('Event Excerpt','eventon'),
+				'field_class'=> 'evodata_excerpt',
+				'container_class'=> 'evodfx evofxdrr evogap10',
+				'tooltip'=> __('Excerpt for event, that can be used to show in eventtop.'),
+				'id'=>'evo_excerpt',
+				'value'=> $EVENT->get_prop('evo_excerpt'),
+			),
+			array(
+				'type'=>'text',
+				'name'=> __('Learn More Link','eventon'),
+				'tooltip'=>'Type in your complete event link with http.',
+				'id'=>'evcal_lmlink',
+				'open_new_tab'=> 'evcal_lmlink_target',
+				'id2'=> 'evcal_lmlink_target',
+				'value_2'=> $EVENT->get_prop('evcal_lmlink_target'),
+				'value'=> esc_attr( $EVENT->get_prop('evcal_lmlink') ),
+				'field_class'=> 'evomar0i'
+			),
+			
+		)
+	);
 ?>
-<div class='evodata_subtitle evcal_data_block_style1 evoposr evomarb10'>
-	<p class=""><?php _e('Event Subtitle','eventon');?></p>
-	<div class='evodata_subtitle_in evoposr'>
-		<input type='text' id='evcal_subtitle' class='evoposr evomar0i evopad10 evofz16i' name='evcal_subtitle' value="<?php echo esc_html( $EVENT->get_prop('evcal_subtitle'));?>" style='width:100%'/>
-	</div>
-</div>
 				
 <div class='evodata_status evcal_data_block_style1 event_status_settings evomarb10'>
 	<p class=""><?php _e('Event Status','eventon');?></p>
