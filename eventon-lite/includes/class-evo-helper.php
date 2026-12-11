@@ -97,6 +97,30 @@ class evo_helper{
 		        }
 		    }
 		}
+
+		// Sanitize lang string  @5.1.3
+		public function sanitize_lang( $value, $default = 'L1' ){
+			if( !is_scalar( $value ) ) return $default;
+
+			$value = sanitize_text_field( wp_unslash( (string) $value ) );
+
+			// must start with l/L followed by 1–3 digits; anything after is ignored
+			if( preg_match( '/^l(\d{1,3})/i', $value, $m ) ){
+				$num = (int) $m[1];
+				if( $num >= 1 ) return 'L' . $num;
+			}
+			return $default;
+		}
+
+		/**
+		 * Extract a non-negative repeat index from a value like "26" or "26event_x".
+		 */
+		function sanitize_ri( $value, $default = 0 ){
+			if( !is_scalar( $value ) ) return $default;
+			if( preg_match( '/^(\d{1,5})/', (string) $value, $m ) ) return (int) $m[1];
+			return $default;
+		}
+
 		// @+ 4.0.3
 		public function sanitize_array($array){
 			return $this->recursive_sanitize_array_fields($array);
@@ -119,6 +143,12 @@ class evo_helper{
 	    		return sanitize_text_field( $array );	    		
 	    	}
 		}		
+
+		public function sanitize_xss($value){
+			return str_replace(array(
+				'alert(', 'onanimationstart', 'onclick'
+			), '', $value);
+		}
 
 		// check ajax submissions for sanitation and nonce verification
 		// @+3.1

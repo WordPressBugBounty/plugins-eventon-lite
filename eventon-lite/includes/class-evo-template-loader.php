@@ -182,14 +182,6 @@ class EVO_Template_Loader {
 		return array_unique( $templates );
 	}
 
-	// language value for the archive pages
-	function pass_lang(){
-		if( isset($_GET['l'])) EVO()->lang = sanitize_text_field( $_GET['l'] );
-	}
-
-	
-	
-	
 
 // Render Block Templates
 	function add_evo_block_templates($query_result, $query, $template_type){

@@ -15,8 +15,8 @@
 			<div class=''>
 				
 				<p class='evottu evomarb5i'>EventON Full</p>
-				<h2 class='evoff_1 evofz36i evofw800i'>More than a Calendar. <br/>A complete EventON experience.</h2>
-				<p class='evofz14i evopadb20i'>Thank you for using EventON Lite. Unlock powerful event management, smarter automation, AI assistance, advanced customization and the entire EventON addon ecosystem.</p>
+				<h2 class='evoff_1 evofz36i evofw800i'>Ready to Scale?</h2>
+				<p class='evofz14i evopadb20i'>Thank you for using EventON Lite. Unlock the full power of EventON for better event management, smarter automation, AI assistance, advanced customization and the entire EventON addon ecosystem with <a href='/full'>EventON Full.</a></p>
 				<p><a class='evo_btn' href='https://myeventon.com/full' target='_blank'><?php _e('Explore EventON Full');?> <i class='fa fa-arrow-right'></i></a></p>				
 			</div>
 
@@ -24,20 +24,20 @@
 				<?php 
 
 				foreach([
-					['fa fa-robot', 'Automation', 'Auto move past events to trash or set to complete.'],
+					['fa fa-robot', 'Automation', 'Automate cleanup of past and completed events.'],
 					['fa fa-plug', 'Addons', 'Capability to use all eventON addons.'],
-					['fa fa-hexagon-nodes', 'AI', 'Use AI assistance on more event data fields.'],
-					['fa fa-language', 'Language', 'Language corresponding events & use AI for translations.'],
+					['fa fa-wand-magic-sparkles', 'AI', 'Use AI assistance on more event data fields.'],
+					['fa fa-language', 'Language & Localization', 'Language corresponding events & AI powered translations.'],
 					['fa fa-image', 'Unlimited Images', 'Add unlimited event images to events.'],
 					['fa fa-filter', 'Multi Data Types', 'Advanced multi data types for event data re-use, sync and populating.'],
-					['fa fa-microphone', 'Multiple Organizers', 'Add multiple organizers with multiple images to an event. Set related organizers & customize how organizer link is open.'],
+					['fa fa-microphone', 'Expanded Organizers', 'Rearrange organizers, set multiple organizer images, set related organizers & customize how organizer link is open.'],
 
 					['fa fa-fill', 'EventTop', 'Customize EventTop text colors for each event, choose from more eventTop designs & EventTop layout designer.'],
 					['fa fa-asterisk', 'Custom Highlights', 'Add unlimited custom event highlights'],
-					['fa fa-map', 'Location +', 'Localized maps, open location in maps, type address to get directions, pick location on map'],
+					['fa fa-map', 'Advanced Geolocation', 'Localized maps, open location in maps, type address to get directions, pick location on map'],
 					['fa fa-circle-question', 'FAQs', 'Create, sync and assign unlimited FAQs to events'],
 					['fa fa-globe', 'Virtual Events', 'After event content and ability to choose when to show'],
-					
+						
 				] as $D){
 					echo "<div class='evobr15 evopad30 ".( $D[3]?? '')." evoboxbb' style='background-color:#e5f7ff; flex-basis:32%'>					
 						<p class='evofz16i evofw800i evoff_1i'><i class='{$D[0]} evofz18i evomarb10i'></i><br/>{$D[1]}</p>
@@ -72,66 +72,61 @@
 				?>
 			</div>
 
-			<h2 class='evoff_1 evofz24i evomarb20i evomart30i'>
-    <i class='fa fa-balance-scale evomarr10'></i> Lite vs Full
-</h2>
+			<h2 class='evoff_1 evofz24i evomarb20i evomart30i'><i class='fa fa-layer-group marr10'></i> Choose the Right Level for Your Needs</h2>
 
-<?php
+			<?php
+			// Comparisons
+			$comparison = [
+			    'Core Calendar' 			=> ['Included','Included'],
+			    'AI Assistance' 			=> ['Standard','Extensive'],
+			    'Organizers' 				=> ['Standard', 'Extensive'],
+			    'Event Images' 				=> ['Limited','Unlimited'],
+			    'Locations & Maps' 			=> ['Basic','Advanced'],
+			    'Language Support' 			=> ['Basic','Multiple & Advanced'],
+			    'Event Highlights' 			=> ['Basic','Custom unlimited'],
+			    'FAQs' 						=> ['-','Unlimited'],
+			    'Virtual Events Features' => ['Basic','Extended'],
+			    'Compatibility with EventON Addons' => ['-','Included'],
+			];
 
-$comparison = [
-    'Core Calendar' => true,
-    'Extensive AI Assistance' => false,
-    'Multiple Organizers' => false,
-    'Unlimited Event Images' => false,
-    'Advanced Locations & Maps' => false,
-    'Multiple Languages' => false,
-    'Custom Event Highlights' => false,
-    'FAQs & Extra Virtual Events Features' => false,
-    'Compatibility with EventON Addons' => false,
-];
+			$last_key = array_key_last($comparison); 
 
-$last_key = array_key_last($comparison); 
+			?>
 
-?>
+			<div class='evoboxbb evobr10 evoofh' style=''>
+			    <div class='evodfx'>
+			        <div class='evofx_1'>
+			        	<div class='evofx_1 evopad20 evoff_1 evopadl10 evoboxbb' style="height:50px;padding: 20px 10px;">Features</div>
+			            <?php  foreach($comparison as $feature => $included): ?>
+			                <div class='evopad10i <?php echo ($feature === $last_key) ? '' : 'evoborderb'; ?> evoboxbb' style='height:40px;'>
+			                    <span class='evofz14'><?php echo esc_html($feature); ?></span>
+			                </div>
+			            <?php endforeach; ?>
+			        </div>
 
-<div class='evoboxbb evobr10 evoofh' style=''>
-    <div class='evodfx'>
-        <div class='evofx_1'>
-        	<div class='evofx_1 evopad20 evoff_1 evopadl10 evoboxbb' style="height:50px;padding: 20px 10px;">Features</div>
-            <?php  foreach($comparison as $feature => $included): ?>
-                <div class='evopad10i <?php echo ($feature === $last_key) ? '' : 'evoborderb'; ?> evoboxbb' style='height:40px;'>
-                    <span class='evofz14'><?php echo esc_html($feature); ?></span>
-                </div>
-            <?php endforeach; ?>
-        </div>
+			        <div class='evofxb20 evofct'>
+			        	<div class='evofxb20 evopad20 evofct evofw700 evotac evoboxbb' style="height:50px;">Lite</div>
+			            <?php  foreach($comparison as $feature => $included): ?>
+			                <div class='evopad10i evotac evoboxbb <?php echo ($feature === $last_key) ? '' : 'evoborderb'; ?>' style='height:40px;'>
+			                    <?php echo $included[0];?>
+			                </div>
+			            <?php endforeach; ?>
+			        </div>
 
-        <div class='evofxb20 evofct'>
-        	<div class='evofxb20 evopad20 evofct evofw700 evotac evoboxbb' style="height:50px;">Lite</div>
-            <?php  foreach($comparison as $feature => $included): ?>
-                <div class='evopad10i evotac evoboxbb <?php echo ($feature === $last_key) ? '' : 'evoborderb'; ?>' style='height:40px;'>
-                    <?php if($included): ?>
-                        <i class='fa fa-check evofz18 evoclp'></i>
-                    <?php else: ?>
-                        <i class='fa fa-times evofz18 evocg10' style=''></i>
-                    <?php endif; ?>
-                </div>
-            <?php endforeach; ?>
-        </div>
+			        <div class='evofxb20 evofct evobgclg8 evobr15'>
+			        	<div class='evofxb20 evopad20 evofct evofw700 evotac evoboxbb' style='height:50px;'>Full</div>
+			            <?php  foreach($comparison as $feature => $included): ?>
+			                <div class='evopad10i evotac evoboxbb <?php echo ($feature === $last_key) ? '' : 'evoborderb'; ?>' style='height:40px;'>
+			                    <?php echo $included[1];?>
+			                </div>
+			            <?php endforeach; ?>
+			        </div>
 
-        <div class='evofxb20 evofct evobgclg8 evobr15'>
-        	<div class='evofxb20 evopad20 evofct evofw700 evotac evoboxbb' style='height:50px;'>Full</div>
-            <?php  foreach($comparison as $feature => $included): ?>
-                <div class='evopad10i evotac evoboxbb <?php echo ($feature === $last_key) ? '' : 'evoborderb'; ?>' style='height:40px;'>
-                    <i class='fas fa-check evoclp evofz18'></i>
-                </div>
-            <?php endforeach; ?>
-        </div>
-
-    </div>
-</div>
+			    </div>
+			</div>
 
 			<div class=''>
-				<h2 class='evoff_1 evofz24i evomarb0i evomart30i'>Ready for the complete experience?</h2>
+				<h2 class='evoff_1 evofz24i evomarb0i evomart30i'>Go Pro. Unlock the complete EventON ecosystem</h2>
 				<p class='evofz16i'>Take your event calendar to the next level with EventON Full.</p>
 				<p class='evomart20i'><a class='evo_btn prime' href='https://myeventon.com/full' target='_blank'><?php _e('Get the Complete EventON Experience');?> <i class='fa fa-arrow-right'></i></a></p>
 			</div>	

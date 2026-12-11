@@ -4,8 +4,8 @@ Plugin Name: EventON Lite
 Author URI: http://ashanjay.com/
 Tags: calendar, event calendar, virtual events, events, event management
 Requires at least: 6.0
-Tested up to: 7.1.4
-Stable tag: 2.6
+Tested up to: 7.2
+Stable tag: 2.6.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -244,9 +244,14 @@ For support with the Lite version, visit [support forum here](https://wordpress.
 
 = How can I report security bugs? =
 
-You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team helps validate, triage and handle any security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/9e5fbbf9-f1d1-4765-83e5-76b7743a35be)
+You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team helps validate, triage and handle any security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/9e5fbbf9-f1d1-4765-83e5-76b7743a35be) Or email to info[at] myeventon.com.
 
 == Changelog ==
+= 2.6.1 (2026-12-10) = 
+FIXED: event url lang value validation
+FIXED: lang value passed without sanitizing
+UPDATED: Welcome page with new design and helpful content
+
 = 2.6 (2026-11-20) = 
 ADDED: Highlights for events
 ADDED: Vendors for events

@@ -34,7 +34,7 @@ function evo_taxlb_upcoming_events( $taxonomy_slug, $temp_data){
 	$eventtop_style = EVO()->cal->get_prop('evosm_eventtop_style','evcal_1') == 'white'? '0':'2';
 
 	$shortcode = apply_filters('evo_tax_archieve_page_shortcode', 
-		'[add_eventon_list number_of_months="5" '.$taxonomy_slug.'='.$temp_data->term_id.' hide_mult_occur="no" hide_empty_months="yes" eventtop_style="'. $eventtop_style.'" ux_val="3a" lang="'. EVO()->lang .'"]', 
+		'[add_eventon_list number_of_months="5" '.$taxonomy_slug.'='.$temp_data->term_id.' hide_mult_occur="no" hide_empty_months="yes" eventtop_style="'. $eventtop_style.'" ux_val="3a" lang="'. EVO()->help->sanitize_lang( EVO()->lang ) .'"]', 
 		$taxonomy_slug,
 		$temp_data->term_id
 	);
@@ -54,51 +54,59 @@ function evo_event_post_class($class='', $event = null){
 	return $class;
 }
 
+
+/**
+ * Extract a non-negative repeat index from a value like "26" or "26event_x".
+ */
+function evotemp_sanitize_ri( $value, $default = 0 ){
+	if( !is_scalar( $value ) ) return $default;
+	if( preg_match( '/^(\d{1,5})/', (string) $value, $m ) ) return (int) $m[1];
+	return $default;
+}
+
+
 function evotemp_before_header(){
 	global $post, $wp_query;
 
 	$RI = 0;
-	$L = 'L1';
+	$L  = 'L1';
 
-	if( isset($_GET['ri']))	$RI = (int)$_GET['ri'];
-	if( isset($_GET['l'])) $L = sanitize_text_field( $_GET['l'] );
+	if( isset( $_GET['ri'] ) ) $RI = evotemp_sanitize_ri( $_GET['ri'] );
+	if( isset( $_GET['l'] ) )  $L  = EVO()->help->sanitize_lang( $_GET['l'] );
 
-	$EVENT = evo_setup_event_data( $post, $RI);
-
-	
 	// support passing URL like ..../var/ri-2.l-L2/
-		if(isset($wp_query->query["var"])){
-			$_url_var = $wp_query->query["var"];
-			
-			$url_var = explode('.', $_url_var);
-			$vars = array();
-			
-			foreach($url_var as $var){
-				$split = explode('-', $var);
+	$_url_var = isset( $wp_query->query['var'] )
+		? sanitize_text_field( $wp_query->query['var'] )
+		: '';
 
-				// RI
-				if($split[0] == 'ri') $RI = (int)$split[1];
-				if($split[0] == 'l') $L = sanitize_text_field( $split[1] );
+	if( $_url_var !== '' ){
+		foreach( explode( '.', $_url_var ) as $var ){
+			$split = explode( '-', $var, 2 );
+			if( count( $split ) !== 2 ) continue;   // skip malformed parts
 
-				$EVENT->ri = $RI;					
-			}
-
-			evo_set_global_lang( sanitize_text_field( $L) ); // set global language
-
-			// virtual event access
-			if($_url_var == 'event_access'){					
-				
-				$vir_url = $EVENT->get_vir_url();
-				
-				if($vir_url){
-					wp_redirect( $vir_url ); 
-					exit;
-				} 
-			}
+			$key = strtolower( $split[0] );
+			if( $key === 'ri' ) $RI = evotemp_sanitize_ri( $split[1], $RI );
+			if( $key === 'l' )  $L  = EVO()->help->sanitize_lang( $split[1], $L );
 		}
+	}
 
-	if( !evo_current_theme_is_fse_theme() )  get_header('events');
+	$EVENT = evo_setup_event_data( $post, $RI );
+	$EVENT->ri = $RI;
+
+	evo_set_global_lang( $L ); // already validated as L{n}
+
+	// virtual event access
+	if( $_url_var === 'event_access' ){
+		$vir_url = $EVENT->get_vir_url();
+		if( $vir_url ){
+			wp_redirect( esc_url_raw( $vir_url ) );
+			exit;
+		}
+	}
+
+	if( !evo_current_theme_is_fse_theme() ) get_header( 'events' );
 }
+
 function evotemp_before_main_content(){
 	wp_enqueue_style( 'evo_single_event');		
 	EVO()->frontend->load_evo_scripts_styles();		

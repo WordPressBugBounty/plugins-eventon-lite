@@ -1,7 +1,7 @@
 <?php
 /**
  * EventON Lite Setup
- * @version 2.6
+ * @version 2.6.1
  * 
  */
 
@@ -11,14 +11,14 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 class EventON {
 
 	// defines
-		public $version = '2.6';
+		public $version = '2.6.1';
 				
 		public $template_url;
 		public $print_scripts=false;
 		public $full_link = 'https://myeventon.com/lite';
 
 		public $lang = 'L1';
-		public $assets_path, $cal, $calendar, $evo_generator, $frontend,$mdt,$temp,$shortcodes,$ajax,$rest,$cron,$elements,$shortcode_gen,$lightbox,$gen_int,$evosv,$webhooks, $helper, $evo_admin, $taxonomies, $high, $vendors;
+		public $assets_path, $cal, $calendar, $evo_generator, $frontend,$mdt,$temp,$shortcodes,$ajax,$rest,$cron,$elements,$shortcode_gen,$lightbox,$gen_int,$evosv,$webhooks, $helper, $help, $evo_admin, $taxonomies, $high, $vendors;
 
 	// setup one instance of eventon
 		protected static $_instance = null;
@@ -174,7 +174,7 @@ class EventON {
 		if( !class_exists('EVO_Cal_Gen')) return;
 		
 		$this->cal 				= new EVO_Cal_Gen();
-		$this->helper 			= new evo_helper();
+		$this->helper 			= $this->help = new evo_helper();
 		
 		$this->evo_generator	= $this->calendar = new EVO_generator();	
 		$this->frontend			= new evo_frontend();
