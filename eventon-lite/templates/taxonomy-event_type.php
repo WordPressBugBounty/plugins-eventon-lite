@@ -5,7 +5,7 @@
  *	Override this template by coping it to ../yourtheme/eventon/ folder
  
  *	@Author: AJDE
- *	@version: 2.1.6
+ *	@version: 2.6.2
  */
 	
 	
@@ -16,7 +16,7 @@
 	$term = get_query_var( 'term' );
 	$term = get_term_by( 'slug', $term, $tax );
 
-	$lang = isset($_GET['lang']) ? sanitize_text_field( $_GET['lang'] ): 'L1';
+	$lang = isset($_GET['lang']) ? EVO()->help->sanitize_lang( $_GET['lang'] ): 'L1';
 
 	$tax_name = EVO()->frontend->get_localized_event_tax_names_by_slug($tax, $lang);
 	$term_name = evo_lang_get('evolang_'. $tax .'_'. $term->term_id, $term->name, $lang);

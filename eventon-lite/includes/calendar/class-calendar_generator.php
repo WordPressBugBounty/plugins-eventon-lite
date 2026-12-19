@@ -207,6 +207,10 @@ class EVO_generator extends EVO_Cal_Time{
 				$args = $default_arguments;
 			}			
 
+			// Normalise attribute types before anything uses them
+			$args = EVO_Shortcodes::normalize_args( $args );
+			$this->shortcode_args = $args;
+
 			// Do other things based on shortcode arguments
 				// switching eventtop style default to 2 and legacy fix
 					//if(!isset($original_args['eventtop_style'])) $args['eventtop_style'] = 0;
@@ -246,7 +250,7 @@ class EVO_generator extends EVO_Cal_Time{
 
 			// hide_past => event_past_future filter - v2.8
 				if(isset($args['event_past_future']) && $args['event_past_future']=='future'){
-					$args['hide_past']=='yes';
+					$args['hide_past'] ='yes';
 				}
 				if(isset($args['hide_past']) && $args['hide_past']=='yes'  ){
 					$args['event_past_future'] = 'future';
@@ -973,6 +977,9 @@ class EVO_generator extends EVO_Cal_Time{
 			$this->is_eventcard_open= ($this->is_eventcard_hide_forcer) ? false:true;
 
 			$EVENT = new EVO_Event($event_id, '', $repeat_interval);
+
+			// check post type, status and login only access
+			if( !$EVENT->is_viewable() ) return false;
 
 			// check password status
 			if( $EVENT->is_password_required()){
@@ -1821,8 +1828,9 @@ class EVO_generator extends EVO_Cal_Time{
 							}
 
 							// tile height
-							if($SC['tile_height']!=0){
-								$_eventAttr['style'][] = 'min-height: '. (int)$SC['tile_height'].'px;';
+							$tile_height = isset( $SC['tile_height'] ) ? absint( $SC['tile_height'] ) : 0;
+							if( $tile_height > 0 ){
+								$_eventAttr['style'][] = 'min-height: '. $tile_height.'px;';
 							}
 
 							// tile count

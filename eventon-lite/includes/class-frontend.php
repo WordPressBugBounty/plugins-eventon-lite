@@ -115,13 +115,15 @@ class evo_frontend {
 		            $filename = "all_events.ics";
 
 		            $events = EVO()->calendar->get_all_event_data(array(
-						'hide_past'=>'yes'
+						'hide_past'=>'yes',
+						'wp_args'=> array( 'post_status'=>'publish' )
 					));
 
 					// EACH EVENT
 					foreach($events as $event_id=>$event){
 
 						$EVENT = new EVO_Event( $event_id, $event['pmv'], 0, true, false);
+						if( !$EVENT->is_viewable() ) continue;
 						$ics_content .= $EVENT->get_ics_content();
 
 					}
@@ -142,8 +144,8 @@ class evo_frontend {
 						// check post type
 						if( 'ajde_events' !== $EVENT->post_type ) wp_die('Not a valid Event!');
 
-						// check event exists
-						if( $EVENT->post_status != 'publish' && !is_user_logged_in() ) wp_die('Not a valid Event!');
+						// check event exists and visitor can see it
+						if( !$EVENT->is_viewable() ) wp_die('Not a valid Event!');
 
 						// check password protected event
 						if( $EVENT->is_password_required() ) wp_die('Password Protected Event!');	
@@ -681,7 +683,7 @@ class evo_frontend {
 			$global = apply_filters('evo_global_data',array(
 				'calendars'=> array()
 			));
-			echo "<div id='evo_global_data' data-d='". wp_json_encode($global)."'></div>";
+			echo "<div id='evo_global_data' data-d='". esc_attr( wp_json_encode($global) )."'></div>";
 
 			do_action('evo_page_footer');
 

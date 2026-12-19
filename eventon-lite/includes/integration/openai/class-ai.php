@@ -12,6 +12,9 @@ class EVO_OpenAI{
 
 		// include ai caller
 		add_action('evo_admin_event_only_page', array($this, 'only_eventedit_page'));
+
+		add_filter( 'evo_settings_secret_keys', array( $this, 'secret_keys_saving' ), 10, 1 );
+		add_filter( 'evo_settings_skipping_fields', array( $this, 'skip_saving_fields' ), 10, 1 );
 	}
 	public function setting_headers( $arr){
 		$arr['openai'] = [__('OpenAI','eventon'), '<i class="fab fa-openai evomarr5 evofz18"></i>'];
@@ -413,7 +416,7 @@ class EVO_OpenAI{
 	        }
 	    }
 
-		return true;
+		return false;
 	}
 
 	public function settings($array){
@@ -437,7 +440,7 @@ class EVO_OpenAI{
 			
 		
 
-			$array[] = array('type'=>'text','id'=>'evoai_key', 'name'=>__('OpenAI API Key','eventon'));
+			$array[] = array('type'=>'key','id'=>'evoai_key', 'name'=>__('OpenAI API Key','eventon'));
 			$array[] = array('type'=>'select','id'=>'evoai_model', 
 				'name'=>__('Model','eventon'),
 				'options'=> array(
@@ -555,6 +558,19 @@ class EVO_OpenAI{
 		</div>
 		<?php
 		return ob_get_clean();
+	}
+
+	/** Fields the main settings form must not save (they have their own save). */
+	public function skip_saving_fields( $array ) {
+		//$array[] = 'evoai_roles';
+		return $array;
+	}
+
+	public function secret_keys_saving( $array){
+
+		$array[] = 'evoai_key';
+
+		return $array;
 	}
 
 } 

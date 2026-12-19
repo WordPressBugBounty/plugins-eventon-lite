@@ -135,7 +135,7 @@ class evo_settings_settings{
 					),
 					array('id'=>'evcal_cal_gmap_api','type'=>'end_afterstatement'),
 					
-					array('id'=>'evo_gmap_api_key','type'=>'text','name'=>__('Google maps API Key (Required)','eventon').' <a href="https://developers.google.com/maps/documentation/javascript/get-api-key" target="_blank">'. __('How to get API Key','eventon').'</a>',
+					array('id'=>'evo_gmap_api_key','type'=>'key','name'=>__('Google maps API Key (Required)','eventon').' <a href="https://developers.google.com/maps/documentation/javascript/get-api-key" target="_blank">'. __('How to get API Key','eventon').'</a>',
 						'legend'=>__('Not required with Gmap API V3, but typing a google maps API key will append the key and will enable monitoring map loading activity from google.','eventon'),
 						'afterstatement'=>'evcal_cal_gmap_api'),
 					array('id'=>'evcal_gmap_scroll','type'=>'yesno',

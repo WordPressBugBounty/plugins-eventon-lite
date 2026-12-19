@@ -1,7 +1,7 @@
 <?php
 /*
  * EventON Taxonomy Editor
- * @version 2.6
+ * @version 2.6.2
  */
 
 class EVO_Taxonomies_editor{
@@ -30,7 +30,7 @@ public function editor_ajax_calls(){
 	public function get_event_tax_term_section(){
 
 		// validate
-		EVO()->helper->validate_request( 'nn', 'eventon_admin_nonce', 'edit_eventons', true, true );	
+		EVO()->helper->validate_request( 'nn', 'eventon_admin_nonce', ['edit_eventons','manage_eventon_terms'], true, true );
 
 		$post_data = EVO()->helper->sanitize_array( $_POST);
 
@@ -43,10 +43,14 @@ public function editor_ajax_calls(){
 	// tax term list to select from
 	public function tax_select_term(){
 
-		// validate
-		EVO()->helper->validate_request( 'nn', 'eventon_admin_nonce', 'edit_eventons', true, true );	
+		$event_id = isset( $_POST['data']['event_id'] ) ? absint( $_POST['data']['event_id'] ) : 0;
+
+		//manage_eventon_terms
+		EVO()->helper->validate_request( 'nn', 'eventon_admin_nonce', ['edit_eventons','manage_eventon_terms', ['edit_post', $event_id]], true, true );	
 
 		$post_data = EVO()->helper->sanitize_array( $_POST);
+		EVO()->helper->validate_event_edit( $post_data['event_id'], $post_data['tax'] );
+
 		$terms = get_terms(
 			array(
 				'taxonomy'	=> $post_data['tax'],
@@ -136,19 +140,19 @@ public function editor_ajax_calls(){
 	// save changes
 		public function event_tax_save_changes(){
 
-			// permission to save
-			if ( ! current_user_can('edit_eventon') && ! current_user_can('manage_eventon') ) {  
-		        wp_send_json_error( array( 'msg' => __('You do not have permission to perform this action.', 'eventon') ) );
-		    }
-
+			$post_data = EVO()->helper->sanitize_array( $_POST);
+			$event_id = (int)$post_data['event_id'];
+		    
 			// validate
-			EVO()->helper->validate_request( 'evo_noncename', 'evo_save_term_form', 'edit_eventons', true, true );	
+			EVO()->helper->validate_request( 'evo_noncename', 'evo_save_term_form', ['edit_eventons','manage_eventon_terms', ['edit_post', $event_id]], true, true );	
 			
 
 			$post_data = EVO()->helper->sanitize_array( $_POST);
 			$status = 'bad';
 			$content = '';
 			$tax = $post_data['tax'];
+
+			EVO()->helper->validate_event_edit( $event_id, $tax );
 
 			switch($post_data['type']){
 			case 'list':
@@ -334,16 +338,17 @@ public function editor_ajax_calls(){
 	// remove a taxonomy term
 	public function event_tax_remove(){	
 
-		// validate
-		EVO()->helper->validate_request( 'nn', 'eventon_admin_nonce', 'read', true, true );	
-		
-
 		$post_data = EVO()->helper->sanitize_array( $_POST);
+		$event_id = (int)$post_data['event_id'];
+
+		// validate
+			EVO()->helper->validate_request( 'nn', 'eventon_admin_nonce', ['edit_eventons','manage_eventon_terms',['edit_post', $event_id]], true, true );	
+			EVO()->helper->validate_event_edit( $event_id, $post_data['tax'] );
+		
 		$status = 'bad';
 		$content = '';
 		
 		if(!empty($post_data['term_id'])){
-			$event_id = (int)$post_data['event_id'];
 			wp_remove_object_terms( $event_id, (int)$post_data['term_id'], $post_data['tax'] , false);
 			$status = 'good';
 			$content = __('Changes successfully saved!','eventon');	

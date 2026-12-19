@@ -287,12 +287,12 @@ class EVO_Vendors {
             $index = 0;
             ob_start();
             ?>
-            <div class='evo_metarow_faq evo_metarow_faq evorow evcal_evdata_row evcal_evrow_sm <?php echo $helpers['end_row_class']; ?>' data-event_id='<?php echo $EVENT->ID; ?>'>
+            <div class='evo_metarow_ven evorow evcal_evdata_row evcal_evrow_sm <?php echo $helpers['end_row_class']; ?>' data-event_id='<?php echo $EVENT->ID; ?>'>
                 <span class='evcal_evdata_icons'><i class='fa <?php echo get_eventON_icon('evcal__'. $this->tax_slug, 'fa-shop', $helpers['evOPT']); ?>'></i></span>
                 <div class='evcal_evdata_cell'>
                     <h3 class='evo_h3'><?php evo_lang_e( 'Vendors' ); ?></h3>
                     <?php if (!empty($EVENT->get_prop('_evo_vendor_subheader')) ) : ?>
-                        <p class='evo_faq_subtitle evomarb15i'><?php echo $EVENT->get_prop('_evo_vendor_subheader'); ?></p>
+                        <p class='evo_ven_subtitle evomarb15i'><?php echo esc_html( $EVENT->get_prop('_evo_vendor_subheader') ); ?></p>
                     <?php endif; ?>
                     <div class='evo_vendor_data evogap20 evodfx evofxdrr evofxww'>
                         <?php 
@@ -447,7 +447,7 @@ class EVO_Vendors {
         <div class='evcal_data_block_style1'>
             <div class='evcal_db_data'>
                 <p>
-                    <input type="text" id="evcal_subheader_vendor" name="_evo_vendor_subheader" value="<?php echo $EVENT->get_prop('_evo_vendor_subheader'); ?>" style="width:100%"/>
+                    <input type="text" id="evcal_subheader_vendor" name="_evo_vendor_subheader" value="<?php echo esc_attr( $EVENT->get_prop('_evo_vendor_subheader') ); ?>" style="width:100%"/>
                     <label for="evcal_subheader_vendor"><?php _e('Section subtitle text', 'eventon'); ?></label>
                 </p>
                 <div class='evo_singular_tax_for_event <?= $this->tax_slug;?>'>
@@ -460,7 +460,7 @@ class EVO_Vendors {
 
     public function save_event_post($fields, $post_id) {
         if (isset($_POST['_evo_vendor_subheader'])) {
-            update_post_meta($post_id, '_evo_vendor_subheader', $_POST['_evo_vendor_subheader']);
+            update_post_meta($post_id, '_evo_vendor_subheader', sanitize_text_field( $_POST['_evo_vendor_subheader']) );
         } else {
             delete_post_meta($post_id, '_evo_vendor_subheader');
         }

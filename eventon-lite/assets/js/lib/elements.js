@@ -1,6 +1,6 @@
 /**
  * EventON elements
- * @version: 2.6
+ * @version: 2.6.2
  */
 jQuery(document).ready(function($){
 
@@ -14,6 +14,18 @@ const ELM_process = {
 		// Password toggle
     	E.body.on('click', '.evoelm_opennewtab_trig', (e) => this.opennewtab(e));
     	E.body.on('click', '.evo_icons_trig_check', (e) => this.icon_select_handle(e));
+    	E.body.on('click', '.evoelm_key_del_trig', (e) => this.handle_del_key(e));
+	},
+	handle_del_key(e){
+		const {E} = this; e.preventDefault();
+		const $el = $(e.currentTarget);
+		let row = $el.closest('.evo_elm_row');
+		row.find('.evoelm_key_saved').addClass('evodni');
+		row.find('.evo_field_container').removeClass('evodni');
+		row.find('input[type="password"]').val('');
+		row.find('input.evo_field_clear').val('__clear__');
+
+		BB.trigger('evoelm_hideall_tooltips');
 	},
 	opennewtab(e){
 		const { E } = this;

@@ -56,46 +56,106 @@ class evo_helper{
 		public function validate_request( 
 			$nonce_field = 'nn', 
 			$nonce_action = 'eventon_admin_nonce', 
-			$capability = 'edit_eventons', 
-			$require_admin = false, 
-			$require_auth = true, 
-			$output_type = 'json' , 
-			$use_admin_referer = false
+			$capability = 'edit_eventons', //3 string|array|false -- array( array( 'edit_post', $post_id ), 'manage_eventon_terms' ),
+			$require_admin = false, //4
+			$require_auth = true, //5
+			$output_type = 'json', //6
+			$use_admin_referer = false, //7
+			$verify_guest_nonce = true, //8
+			$query_key = '', //9
+			$require_all_caps = false //10 true = user must have every capability listed
 		) {
-		    $error_msg = '';
+			$error_msg = '';
+			
+			// Check if in admin context if required
+			if ( $require_admin && ! is_admin() ) {
+				$error_msg = __( 'Only available in admin side.', 'eventon' );
+			}
+			// Check authentication if required
+			elseif ( $require_auth && ! is_user_logged_in() ) {
+				$error_msg = __( 'Authentication required', 'eventon' );
+			}
+			// Verify user permissions if capability is specified
+			elseif ( ! empty( $capability ) && ! $this->user_has_capability( $capability, $require_all_caps ) ) {
+				EVO_Debug( 'Unauthorized access attempt to ' . $nonce_action );
+				$error_msg = __( 'You do not have proper permission', 'eventon' );
+			} 
+			// admin referer check
+			elseif ( $use_admin_referer ) {
+				if ( ! check_admin_referer( $nonce_action, $nonce_field ) ) {
+					EVO_Debug( 'Nonce failed for ' . $nonce_action );
+					$error_msg = __( 'Nonce or referrer validation failed', 'eventon' );
+				}
+			} 
+			// Verify nonce
+			elseif ( empty( $_REQUEST[ $nonce_field ] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST[ $nonce_field ] ) ), $nonce_action ) ) {
 
-		    // Check if in admin context if required
-		    if ( $require_admin && ! is_admin() ) {
-		        $error_msg = __( 'Only available in admin side.', 'eventon' );
-		    }
-		    // Check authentication if required
-		    elseif ( $require_auth && ! is_user_logged_in() ) {
-		        $error_msg = __( 'Authentication required', 'eventon' );
-		    }
-		    // Verify user permissions if capability is specified
-		    elseif ( $capability && ! current_user_can( $capability ) ) {
-		        EVO_Debug( 'Unauthorized access attempt to ' . $nonce_action );
-		        $error_msg = __( 'You do not have proper permission', 'eventon' );
-		    } 
-		    // admin referer check
-		    elseif ( $use_admin_referer ) {
-		        if ( ! check_admin_referer( $nonce_action, $nonce_field ) ) {
-		            $error_msg = __( 'Nonce or referrer validation failed', 'eventon' );
-		        }
-		    } 
-		    // Verify nonce
-		    elseif ( empty( $_REQUEST[$nonce_field] ) || ! wp_verify_nonce( wp_unslash( $_REQUEST[$nonce_field] ), $nonce_action ) ) {
-		        $error_msg = __( 'Nonce validation failed', 'eventon' );
-		    }
+				// @since 5.0.3 disable nonce verification only for event loading
+				if ( $query_key == 'evo_load_events' && EVO()->cal->check_yn( 'evo_dis_nonce' ) ) return true;
 
-		    // Handle output based on $output_type
-		    if ( $error_msg ) {
-		        if ( $output_type === 'json' ) {
-		            wp_send_json( array( 'status' => 'bad', 'msg' => $error_msg ) );
-		        } else {
-		            wp_die( $error_msg );
-		        }
-		    }
+				if ( is_user_logged_in() || $verify_guest_nonce ) {
+					EVO_Debug( 'Nonce failed for ' . $nonce_action );
+					$error_msg = __( 'Nonce validation failed', 'eventon' );
+				}
+			}
+
+			// Handle output based on $output_type
+			if ( $error_msg ) {
+				if ( $output_type === 'json' ) {
+					wp_send_json( array( 'status' => 'bad', 'msg' => $error_msg ) );
+				} else {
+					wp_die( esc_html( $error_msg ) );
+				}
+			}
+
+			return true;
+		}
+
+		/**
+		 * @param string|array $caps  'edit_eventons'
+		 *                            array( 'edit_eventons', 'manage_eventon_terms' )
+		 *                            array( array( 'edit_post', $post_id ), 'manage_eventon_terms' )
+		 *                            array( 'manage_eventon_terms', 'post_author' => $post_id )
+		 * @param bool $require_all   true = must have all, false = any one is enough
+		 */
+		public function user_has_capability( $caps, $require_all = false ) {
+			$caps = (array) $caps;
+
+			// Post author always passes
+			if ( isset( $caps['post_author'] ) ) {
+				$user_id = get_current_user_id();
+				$post_id = absint( $caps['post_author'] );
+				unset( $caps['post_author'] );
+
+				if ( $user_id && $post_id && (int) get_post_field( 'post_author', $post_id ) === $user_id ) return true;
+				if ( empty( $caps ) ) return false;
+			}
+
+			foreach ( $caps as $cap ) {
+				$has = current_user_can( ...(array) $cap ); // works for 'cap' and array( 'meta_cap', $id )
+				if ( $has !== $require_all ) return $has;   // any: first true wins, all: first false fails
+			}
+
+			return $require_all;
+		}
+
+		/**
+		 * Stop the request unless the post is an event the current user can edit.
+		 * Call after validate_request(), which handles the nonce.
+		 * @since 2.6.2
+		 */
+		public function validate_event_edit( $event_id, $tax = '' ){
+			$event_id = absint( $event_id );
+
+			$valid = $event_id 
+				&& get_post_type( $event_id ) === 'ajde_events' 
+				&& current_user_can( 'edit_post', $event_id )
+				&& ( $tax === '' || is_object_in_taxonomy( 'ajde_events', $tax ) );
+
+			if( !$valid ){
+				wp_send_json( array( 'status' => 'bad', 'msg' => __( 'You do not have proper permission', 'eventon' ) ) );
+			}
+			return true;
 		}
 
 		// Sanitize lang string  @5.1.3
@@ -165,10 +225,16 @@ class evo_helper{
 		}	
 
 		// sanitize html content @u 4.5.3
+			// expects slashed content (as in $_POST) and returns it slashed
 			function sanitize_html($content){
-				if( !EVO()->cal->check_yn('evo_sanitize_html','evcal_1')) return $content;
+				if( is_array( $content ) ) return array_map( array( $this, 'sanitize_html' ), $content );
 
-				return wp_kses( $content, apply_filters('evo_sanitize_html', array( 
+				if( !EVO()->cal->check_yn('evo_sanitize_html','evcal_1')){
+					// same rule as WP core: only trusted users can save unfiltered HTML
+					return current_user_can( 'unfiltered_html' ) ? $content : wp_slash( wp_kses_post( wp_unslash( $content ) ) );
+				}
+
+				return wp_slash( wp_kses( wp_unslash( $content ), apply_filters('evo_sanitize_html', array( 
 				    'a' => array(
 				        'href' => array(),
 				        'title' => array()
@@ -196,7 +262,7 @@ class evo_helper{
 				        'alt'      => true,
 				        'align'    => true,
 				    ),
-				) ) );
+				) ) ) );
 			}
 			function sanitize_html_for_eventtop( $content ){
 				return wp_kses( $content, apply_filters('evo_sanitize_html_eventtop',

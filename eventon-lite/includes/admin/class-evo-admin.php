@@ -397,7 +397,7 @@ class evo_admin {
 			/** Write to options.css file **/
 			WP_Filesystem();
 			global $wp_filesystem;
-			if ( ! $wp_filesystem->put_contents( $aq_uploads_dir . 'eventon_dynamic_styles.css', $css, 0777) ) {
+			if ( ! $wp_filesystem->put_contents( $aq_uploads_dir . 'eventon_dynamic_styles.css', $css, 0644) ) {
 			    return true;
 			}	
 

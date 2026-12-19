@@ -3,7 +3,7 @@
  * EVO_Shortcodes class.
  *
  * @class 		EVO_Shortcodes
- * @version		L 2.2.13
+ * @version		2.6.2
  * @package		EventON/Classes
  * @category	Class
  * @author 		AJDE
@@ -29,53 +29,42 @@ class EVO_Shortcodes {
 			return "<p>-- Shortcode content generation is working fine --</p>";
 		}
 
-	// MAIN CALENDAR
-		function eventon_show_calendar($A){
-			if(empty($A) || !is_array($A)) $A = array();
-			
-			$A['number_of_months'] = '1';
-			$A['sep_month'] = 'no';
-			$A['calendar_type'] = 'default';
+	public function eventon_show_calendar( $A ){
+		$A = self::normalize_args( $A );
 
+		$A['number_of_months'] = '1';
+		$A['sep_month']        = 'no';
+		$A['calendar_type']    = 'default';
 
-			return EVO()->calendar->_get_initial_calendar($A );
-		}
+		return EVO()->calendar->_get_initial_calendar( $A );
+	}
 
-	// NOW Events
-		public function eventon_now($A){
-			if(empty($A) || !is_array($A)) $A = array();
+	public function eventon_now( $A ){
+		$A = self::normalize_args( $A );
+		$A['calendar_type'] = 'live';
 
-			$A['calendar_type'] = 'live';
+		$calnow = new Evo_Calendar_Now();
+		return $calnow->get_cal( $A );
+	}
 
-			$calnow = new Evo_Calendar_Now();
-			return $calnow->get_cal( $A);
-		}
+	public function schedule_view( $A ){
+		$A = self::normalize_args( $A );
 
-	// schedule view calendar - added 4.0
-		public function schedule_view($A){
-			if(empty($A) || !is_array($A)) $A = array();
-			
-			$A['number_of_months'] = '1';
-			$A['sep_month'] = 'no';
-			$A['calendar_type'] = 'schedule';
+		$A['number_of_months'] = '1';
+		$A['sep_month']        = 'no';
+		$A['calendar_type']    = 'schedule';
 
-			//$schedule = new Evo_Cal_Schedule();
-			return EVO()->evosv->run($A);
-		}
+		return EVO()->evosv->run( $A );
+	}
 
-	// BASIC EVENT LIST
-		public function events_list($atts){
-			
-			if(empty($atts) || !is_array($atts)) $atts = array();
-			
-			ob_start();	
-			
-			$atts['calendar_type'] = 'list';
-			
-			echo EVO()->evo_generator->generate_events_list($atts);	
+	public function events_list( $atts ){
+		$atts = self::normalize_args( $atts );
+		$atts['calendar_type'] = 'list';
 
-			return ob_get_clean();	
-		}
+		ob_start();
+		echo EVO()->evo_generator->generate_events_list( $atts );
+		return ob_get_clean();
+	}
 		
 
 	// single events
@@ -102,6 +91,12 @@ class EVO_Shortcodes {
 				if( is_array($fields)){
 
 					$EVENT = new EVO_Event($event_id,'', $event_ri );	
+
+					// check post type, status and login only access
+					if( !$EVENT->is_viewable() ){
+						ob_get_clean();
+						return '';
+					}
 
 					// check password status
 					if( $EVENT->is_password_required()){
@@ -247,7 +242,7 @@ class EVO_Shortcodes {
 			ob_start();
 				
 			echo "<div class='". esc_attr( $_cal_classes_string ) ."' >";
-			echo "<div class='evo-data' " . esc_attr( $ev_excerpt ) . " ". esc_attr( $ev_expand )." data-ux_val='". esc_attr( $ev_uxval )."' data-exturl='" . esc_url( $external_url ). "' data-mapscroll='". esc_attr( $evcal_gmap_scrollw )."' data-mapformat='". esc_attr( $evcal_gmap_format )."' data-mapzoom='". esc_attr( $evcal_gmap_zooml )."' ></div><div class='evo_cal_data' data-sc='". wp_json_encode($SC)."'></div>";
+			echo "<div class='evo-data' " . esc_attr( $ev_excerpt ) . " ". esc_attr( $ev_expand )." data-ux_val='". esc_attr( $ev_uxval )."' data-exturl='" . esc_url( $external_url ). "' data-mapscroll='". esc_attr( $evcal_gmap_scrollw )."' data-mapformat='". esc_attr( $evcal_gmap_format )."' data-mapzoom='". esc_attr( $evcal_gmap_zooml )."' ></div><div class='evo_cal_data' data-sc='". esc_attr( wp_json_encode($SC) )."'></div>";
 			echo "<div id='evcal_list' class='eventon_events_list ".($ev_uxval=='X'?'noaction':null)."'>";
 			
 			echo (isset($event) && isset($event[0]) ) ? $event[0]['content']: __('Missing Event Data','eventon');
@@ -270,4 +265,45 @@ class EVO_Shortcodes {
 				'ext_url'=>''
 			));			
 		}
+
+	/**
+	 * Clean shortcode attributes by type. Static so the calendar class can reuse it.
+	 * Keys not listed here pass through unchanged (add-ons add their own).
+	 */
+	public static function normalize_args( $A ) {
+		// WordPress passes '' when a shortcode has no attributes
+		if ( empty( $A ) || ! is_array( $A ) ) return array();
+
+		// Attributes are always scalars; drop anything else
+		foreach ( $A as $k => $v ) {
+			if ( ! is_scalar( $v ) ) unset( $A[ $k ] );
+		}
+
+		// Non-negative integers
+		$int_keys = array( 'tile_height', 'event_count', 'number_of_months', 'event_id', 'id' );
+		foreach ( $int_keys as $key ) {
+			if ( isset( $A[ $key ] ) && $A[ $key ] !== '' ) $A[ $key ] = absint( $A[ $key ] );
+		}
+
+		// Strict yes/no flags
+		$bool_keys = array( 'show_limit', 'show_limit_ajax', 'sep_month', 'hide_past', 'tiles', 'evc_open' );
+		foreach ( $bool_keys as $key ) {
+			if ( isset( $A[ $key ] ) ) $A[ $key ] = ( $A[ $key ] === 'yes' ) ? 'yes' : 'no';
+		}
+
+		// Enums
+		if ( isset( $A['event_past_future'] ) &&
+			! in_array( $A['event_past_future'], array( 'all', 'past', 'future' ), true ) ) {
+			$A['event_past_future'] = 'all';
+		}
+		if ( isset( $A['lang'] ) && ! preg_match( '/^L\d{1,2}$/', $A['lang'] ) ) {
+			$A['lang'] = 'L1';
+		}
+		if ( isset( $A['ux_val'] ) ) {
+			$A['ux_val'] = preg_replace( '/[^A-Za-z0-9]/', '', (string) $A['ux_val'] );
+		}
+
+		return $A;
+	}
+
 }

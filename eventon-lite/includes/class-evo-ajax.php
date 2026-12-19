@@ -114,6 +114,21 @@ class EVO_AJAX{
         wp_die();
     }
 
+	// Remove private event meta before sending events data to the browser @since 2.6.2
+		private static function get_public_events_data( $events ){
+			if( !is_array( $events ) ) return $events;
+
+			$public_keys = array_flip( apply_filters( 'evo_public_event_meta_keys', array(
+				'_featured', '_status', '_completed', 'evcal_allday', 'evo_year_long', '_evo_month_long', 'evo_hide_endtime',
+			)));
+
+			foreach( $events as $key => $event ){
+				if( !isset( $event['event_pmv'] ) ) continue;
+				$events[ $key ]['event_pmv'] = array_intersect_key( (array) $event['event_pmv'], $public_keys );
+			}
+			return $events;
+		}
+
 	// Initial load
 		public static function init_load($return = false){			
 			
@@ -139,7 +154,7 @@ class EVO_AJAX{
 						'both',	apply_filters('evo_init_ajax_wparg_additions',array())
 					);
 
-					$CALS[$calid]['json'] = $E['data'];
+					$CALS[$calid]['json'] = self::get_public_events_data( $E['data'] );
 					$CALS[$calid]['html'] = $E['html'];
 				}
 			}
@@ -273,7 +288,7 @@ class EVO_AJAX{
 				wp_send_json( 
 					apply_filters('evo_ajax_query_returns', array(
 					'status'=> 					$status,
-					'json'=> 					$content['data'],	
+					'json'=> 					self::get_public_events_data( $content['data'] ),	
 					'html'=>					$content['html'],				
 					'cal_month_title'=>			$calendar_month_title,
 					'SC'=> 	$SC,
@@ -406,7 +421,16 @@ class EVO_AJAX{
 
 			$event_data = EVO()->calendar->get_single_event_data( $event_id, $lang, $ri, $SC);
 
-			if($event_data && is_array($event_data)) $event_data = $event_data[0];
+			// not viewable or password protected
+			if( empty($event_data) || !is_array($event_data) ){
+				wp_send_json( array(
+					'status'=>'bad',
+					'content'=> '',
+					'msg'=> __( 'Event is not available', 'eventon' )
+				));
+			}
+
+			$event_data = $event_data[0];
 
 			$event_html_content = $event_data['content'];
 

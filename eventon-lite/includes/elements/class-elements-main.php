@@ -109,6 +109,39 @@ class EVO_General_Elements extends EVO_Elm_Trigs{
 				echo "<input type='hidden' name='". esc_attr( $name )."' value='". esc_attr( $value ) ."'/>";
 			break;
 
+			// Key Field
+			case 'key':
+				$key      = ! empty( $value ) ? trim( (string) $value ) : '';
+				$has_key  = $key !== '';
+
+				// first 3 + ... + last 4; very short values are fully masked
+				$masked = $has_key
+					? ( strlen( $key ) > 10 ? substr( $key, 0, 3 ) . '...' . substr( $key, -4 ) : str_repeat( '•', 6 ) )
+					: '';
+
+				$ph = $has_key
+					? __( 'Enter a new key to replace the saved one', $TD )
+					: ( ! empty( $placeholder ) ? $placeholder : __( 'Enter or paste the key here', $TD ) );
+
+				echo "<div class='evo_elm_row evoelm_text evoelm_key {$id} {$row_class}' style='{$row_style}'>";
+				echo "<p class='evo_field_label'>{$name}{$legend_code}</p>";
+
+				if ( $has_key ) {
+					echo "<p class='evoelm_key_saved evodfx evofxaic evogap10 evomar0i evomarb5i'>"
+						. "<code class='evopad2-5 evobr5 evobgclg6 evofz13'>" . esc_html( $masked ) . "</code>"
+						. "<i class='fa fa-trash evoelm_key_del_trig evocurp evohoop7 evotooltipfree L' data-id='" . esc_attr( $id ) . "' data-d='" . esc_attr__( 'Delete key', $TD ) . "'></i>"
+						. "</p>";
+					$container_class .= ' evodni';
+				}
+
+				echo "<p class='evo_field_container evoposr {$container_class}'>";
+				echo "<input class='evo_field_clear' type='hidden' name='clear_" . esc_attr( $id ) . "' value=''/>";
+				echo "<input class='{$field_class}' type='password' name='" . esc_attr( $id ) . "' value='' autocomplete='new-password' placeholder='" . esc_attr( $ph ) . "'/>";
+				if ( ! empty( $description ) ) echo "<em>{$description}</em>";
+				echo "</p></div>";
+
+			break;
+
 			// GENERAL Text field
 			case 'text':
 			case 'input':

@@ -57,7 +57,7 @@ class evo_search{
 					<span class="evosr_blur"></span>
 					<span class="evosr_blur_process"></span>
 					<span class="evosr_blur_text"><?php echo esc_html( evo_lang_get('evoSR_002','Searching') );?></span>
-					<span style="display:none" class='data' data-sc='<?php echo wp_json_encode($sc_data);?>'></span>
+					<span style="display:none" class='data' data-sc='<?php echo esc_attr( wp_json_encode($sc_data) );?>'></span>
 				</p>
 				<p class='evosr_msg' style='display:none'><?php echo esc_html( evo_lang_get('evoSR_003','What do you want to search for?') );?></p>
 			</div>

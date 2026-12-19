@@ -997,6 +997,19 @@ class EVO_Event extends EVO_Data_Store{
 			return $AM == 'mixed' ? true: false;
 		}
 
+	// whether the current visitor is allowed to see this event @since 2.6.2
+		public function is_viewable(){
+			$post = $this->ID ? get_post( $this->ID ) : false;
+
+			if( !$post || $post->post_type !== 'ajde_events' ) return false;
+
+			$viewable = is_post_status_viewable( $post->post_status ) || current_user_can( 'read_post', $post->ID );
+
+			if( $this->check_yn('_onlyloggedin') && !is_user_logged_in() ) $viewable = false;
+
+			return apply_filters( 'evodata_is_viewable', $viewable, $this );
+		}
+
 	// Virtual Event
 		public function get_virtual_url(){
 			return apply_filters('evodata_vir_url',$this->get_prop('_vir_url') , $this);
@@ -1599,8 +1612,8 @@ class EVO_Event extends EVO_Data_Store{
     		$extend_type = $this->get_time_ext_type();
     		$ics_format = EVO()->cal->get_prop('evo_ics_format','evcal_1') ?: 'utc'; 
 
-			$location = $this->get_attendance_mode() === 'online' && $vir_url = $this->get_virtual_url()
-		        ? $vir_url
+			$location = $this->get_attendance_mode() === 'online' && $this->get_virtual_url()
+		        ? ( $this->is_virtual_url_public() ? $this->virtual_url() : $this->get_permalink() )
 		        : $this->get_location_string($HELP);				
 			
 			$name = $summary = $this->get_title();

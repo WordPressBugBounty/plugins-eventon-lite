@@ -1,7 +1,7 @@
 <?php
 /**
 * Calendar Filtering
-* @version 2.4
+* @version 2.6.2
 */
 
 class EVO_Cal_Filering{
@@ -568,29 +568,34 @@ class EVO_Cal_Filering{
 		}
 
 	// process events list for no events or load more
-		function no_more_events_add( $EL){
+		function no_more_events_add( $EL ){
 			$SC = $this->cal->shortcode_args;
-			$content_li='';
-
+			$content_li = '';
 
 			// if there are events in the list array
-			if( is_array($EL) && count($EL)>0){
+			if ( is_array( $EL ) && count( $EL ) > 0 ) {
 
 				// print all the events
-				foreach($EL as $event)	$content_li.= $event['content'];
+				foreach ( $EL as $event ) $content_li .= $event['content'];
 
 				// load more events button
-				if( isset($SC['show_limit']) && $SC['show_limit']=='yes' && 
-					((count($EL)> $SC['event_count'] && $SC['show_limit_ajax']=='no' ) || ($SC['show_limit_ajax'] =='yes')
-					) ){
-					$content_li.= '<div class="evoShow_more_events" style="'.( $SC['tile_height']!=0? 'height:'.$SC['tile_height'].'px':'' ).'"><span>'.$this->cal->lang_array['evsme'].'</span></div>';
+				if ( isset( $SC['show_limit'] ) && $SC['show_limit'] == 'yes' &&
+					( ( count( $EL ) > $SC['event_count'] && $SC['show_limit_ajax'] == 'no' ) || ( $SC['show_limit_ajax'] == 'yes' ) )
+				) {
+
+					$tile_height = isset( $SC['tile_height'] ) ? absint( $SC['tile_height'] ) : 0;
+					$style =  $SC['tiles'] == 'yes' && $tile_height > 0 ? 'height:'. absint( $SC['tile_height'] ) .'px':'';
+
+					$content_li .= '<div class="evoShow_more_events" style="' . esc_attr( $style ) . '"><span>'
+						. esc_html( $this->cal->lang_array['evsme'] )
+						. '</span></div>';
 				}
-			}else{
+			} else {
 				$HELP = new evo_cal_help();
-				if( ($SC['sep_month'] == 'yes' && $SC['number_of_months']>1 )|| $SC['number_of_months'] ==1 ){
-					$content_li = "<div class='eventon_list_event no_events'>";
+				if ( ( $SC['sep_month'] == 'yes' && $SC['number_of_months'] > 1 ) || $SC['number_of_months'] == 1 ) {
+					$content_li  = "<div class='eventon_list_event no_events'>";
 					$content_li .= $HELP->get_no_event_content();
-					$content_li .=  "</div>";
+					$content_li .= "</div>";
 				}
 			}
 

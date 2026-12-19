@@ -231,6 +231,8 @@ class EVO_admin_ajax{
 			}
 
 
+			EVO()->helper->validate_event_edit( $post_data['event_id'] );
+
 			$EVENT = new EVO_Event( $post_data['event_id']);
 
 			foreach($post_data as $key=>$val){
@@ -260,6 +262,8 @@ class EVO_admin_ajax{
 
 			$post_data = EVO()->helper->sanitize_array( $_POST);
 
+			EVO()->helper->validate_event_edit( $post_data['eid'] );
+
 			$EVENT = new EVO_Event( (int) $post_data['eid'] );
 
 			ob_start();
@@ -278,6 +282,8 @@ class EVO_admin_ajax{
 			ob_start();
 
 			$eid = (int) $_POST['eid'];
+			EVO()->helper->validate_event_edit( $eid );
+
 			$EVENT = new EVO_Event( $eid);			
 			$set_user_role = $EVENT->get_prop('_evo_user_role');
 			$set_mod = $EVENT->get_prop('_mod');
@@ -367,6 +373,8 @@ class EVO_admin_ajax{
 			
 			$post_data = EVO()->helper->sanitize_array( $_POST);
 
+			EVO()->helper->validate_event_edit( $post_data['event_id'] );
+
 			$EVENT = new EVO_Event( $post_data['event_id']);
 
 			foreach($post_data as $key=>$val){
@@ -388,6 +396,8 @@ class EVO_admin_ajax{
 			
 
 			$post_data = EVO()->helper->sanitize_array( $_POST);	
+
+			EVO()->helper->validate_event_edit( $post_data['eid'] );
 
 			$EVENT = new EVO_Event( (int)$post_data['eid']);
 
@@ -1078,6 +1088,18 @@ class EVO_admin_ajax{
 					// field keys with html
 					$html_fields = apply_filters( 'evo_settings_html_fields', array());
 
+					// field keys with html
+					$html_fields = apply_filters( 'evo_settings_html_fields', array());
+					$skipping_fields = apply_filters('evo_settings_skipping_fields', array( 
+						'option_page', 'action','_wpnonce','_wp_http_referer','evcal_noncename','qm-theme','qm-editor-select'
+					));
+
+					$secret_key_fields = apply_filters('evo_settings_secret_keys',[
+						'evo_gmap_api_key'
+					]);
+
+					$final_skips = array_merge( $skipping_fields, $secret_key_fields );
+
 					//$new_settings = array();
 					$new_settings = $saved_settings;
 
@@ -1090,14 +1112,12 @@ class EVO_admin_ajax{
 						}
 
 						// skip fields
-						if(in_array($settings_field, array( 
-							'option_page', 'action','_wpnonce','_wp_http_referer','evcal_noncename','qm-theme','qm-editor-select'
-						))){	continue;	}
+						if(in_array($settings_field, $final_skips )){	continue;	}
 
 
 						// HTML fields 4.6
 						if( in_array( $settings_field, $html_fields )){
-							$new_settings[ $settings_field ] = $help->sanitize_html( $settings_value );
+							$new_settings[ $settings_field ] = wp_unslash( $help->sanitize_html( wp_slash( $settings_value ) ) );
 							continue;
 						}
 
@@ -1130,6 +1150,25 @@ class EVO_admin_ajax{
 							$new_settings['cmd_count'] = evo_calculate_cmd_count();
 						}
 
+					// Process secret keys
+						foreach($secret_key_fields as $sKey){
+							$submitted = trim( (string) ( $form_data[ $sKey ] ?? '' ) );
+							$clear     = ( $form_data[ 'clear_' . $sKey ] ?? '' ) === '__clear__';
+							$saved     = (string) ( $saved_settings[ $sKey ] ?? '' );
+
+							if ( $submitted !== '' ) {
+								$new_settings[ $sKey ] = sanitize_text_field( $submitted ); // new key (also after delete)
+							} elseif ( $clear ) {
+								unset( $new_settings[ $sKey ] );                             // deleted, nothing typed
+							} elseif ( $saved !== '' ) {
+								$new_settings[ $sKey ] = $saved;                             // untouched → keep
+							} else {
+								unset( $new_settings[ $sKey ] );                             // never set
+							}
+
+							// never store the helper flag
+							unset( $new_settings[ 'clear_' . $sKey ] );
+						}
 
 					// plug
 						do_action('evo_before_settings_saved', $current_tab, '',  $new_settings);

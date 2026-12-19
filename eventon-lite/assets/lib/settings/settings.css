@@ -94,6 +94,11 @@
     margin-top: 10px;
 	}
 
+	.evoset_section_content .evoelm_text,
+	.evoset_section_content .evo_elm_select
+	{display: flex; align-items: center; justify-content: space-between; gap:10px;}
+	.evoset_section_content .evo_field_container{ flex:1 }
+
 /* dark mode -- in work 4.6.5 */
 	
 	/* text code editor -- always on */

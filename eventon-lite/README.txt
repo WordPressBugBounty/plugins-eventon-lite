@@ -5,7 +5,7 @@ Author URI: http://ashanjay.com/
 Tags: calendar, event calendar, virtual events, events, event management
 Requires at least: 6.0
 Tested up to: 7.2
-Stable tag: 2.6.1
+Stable tag: 2.6.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,8 +16,6 @@ Beautiful responsive event calendar for WordPress. Unlimited events, repeating s
 **[EventON Lite](https://myeventon.com/lite)** is the free version of the **[#1 best-selling Event Calendar plugin on Codecanyon](https://myeventon.com)** (63,000+ paid installations worldwide since 2011). 
 
 Create a professional, fast, and beautiful event calendar in minutes — no coding required. Perfect for blogs, businesses, churches, schools, communities, and anyone who wants to showcase events without clutter or bloat.
-
-https://youtu.be/DQewHs7XWJE
 
 Display your events in a sleek, minimal, and responsive layout that’s designed to impress. Create unlimited events, choose from endless color options, and organize them with custom categories. Plus, the interactive Shortcode Generator makes it simple to add event calendars to any page or post—directly in the WP Block editor.
 
@@ -247,6 +245,12 @@ For support with the Lite version, visit [support forum here](https://wordpress.
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team helps validate, triage and handle any security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/9e5fbbf9-f1d1-4765-83e5-76b7743a35be) Or email to info[at] myeventon.com.
 
 == Changelog ==
+= 2.6.2 (2026-12-18) = 
+FIXED: normalize shortcode values in process_arguments()
+FIXED: tile_height escaping
+FIXED: Various other missing sanitations
+FIXED: Settings keys to show partial at all times in settings
+
 = 2.6.1 (2026-12-10) = 
 FIXED: event url lang value validation
 FIXED: lang value passed without sanitizing
